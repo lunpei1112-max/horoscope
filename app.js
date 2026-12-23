@@ -163,7 +163,7 @@ function step(n){
   else shift(tab==='week'?7*n:n);
 }
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
-$('#share').onclick=share;$('#swap').onclick=()=>{showSigns=!showSigns;render()};
+$('#share').onclick=share;$('#link').onclick=shareLink;$('#swap').onclick=()=>{showSigns=!showSigns;render()};
 $('#today').onclick=()=>setDate(today());
 $('#date').onchange=e=>setDate(e.target.value);
 let lastToday=today();

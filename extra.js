@@ -160,6 +160,13 @@ function share(){
     save(blob,file.name);
   });
 }
+/* ---- 分享網址 ---- */
+const APP_URL='https://lunpei1112-max.github.io/horoscope/';
+async function shareLink(){
+  if(navigator.share){try{await navigator.share({title:'12星座情報局',url:APP_URL});return}catch(e){if(e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(APP_URL);$('#link').textContent='已複製網址';setTimeout(()=>$('#link').textContent='分享網址',2000)}
+  catch(e){prompt('長按複製網址',APP_URL)}
+}
 /* ---- 設定 ---- */
 function applyPrefs(){document.documentElement.dataset.theme=store.get('theme')||'color';document.documentElement.style.fontSize=(store.get('size')||16)+'px'}
 function settingsView(){
