@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>12星座情報局</title><meta name="theme-color" content="#14142b">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><div class="brand">12星座情報局</div><h1 id="title"></h1><div class="tools"><button id="swap">換星座</button><button id="share">分享</button><button id="gear" data-tab="set">設定</button></div></header>
+<div id="signs"></div>
+<nav><button data-tab="day">每日</button><button data-tab="week">每週</button><button data-tab="long">月／年</button><button data-tab="events">天象</button><button data-tab="natal">個人星盤</button><button data-tab="match">配對</button><button data-tab="diary">日記</button></nav>
+<div id="datebar"><button id="prev" aria-label="前一天">‹</button><input type="date" id="date" min="1900-01-01" max="2050-12-31"><button id="next" aria-label="後一天">›</button><button id="today">今天</button></div>
+<main id="view"></main>
+<footer>星座運勢沒有科學根據，僅供娛樂與自我反思。投資、健康、感情等重要決定請依實際情況判斷。</footer>
+<script src="astro.js"></script><script src="content.js"></script><script src="weekly.js"></script><script src="rising.js"></script><script src="extra.js"></script><script src="app.js"></script>
+</body></html>
