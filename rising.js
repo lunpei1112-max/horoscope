@@ -27,6 +27,17 @@ function calc(b){
   const asc=ascendant(utc,lat,lon), sky=Astro.sky(new Date(utc));
   return {asc,rise:Math.floor(asc/30),desc:(Math.floor(asc/30)+6)%12,sun:sky.Sun.sign,moon:sky.Moon.sign};
 }
+/* 年、月、日三個選單（手機內建日期選擇器有時選不到「日」） */
+const opts=(list,unit,cur)=>`<option value="">${unit}</option>`+list.map(n=>`<option value="${n}" ${n===cur?'selected':''}>${n} ${unit}</option>`).join('');
+const range=(a,b)=>Array.from({length:Math.abs(b-a)+1},(_,i)=>a<b?a+i:a-i);
+const ymdDays=(y,m)=>new Date(Date.UTC(y||2000,m||1,0)).getUTCDate();
+function ymdFields(date){
+  const [y,m,d]=date?date.split('-').map(Number):[];
+  return `<fieldset class="ymd"><legend>出生日期（國曆）</legend>
+  <select name="y" aria-label="出生年" required>${opts(range(new Date().getFullYear(),1900),'年',y)}</select>
+  <select name="m" aria-label="出生月" required>${opts(range(1,12),'月',m)}</select>
+  <select name="d" aria-label="出生日" required>${opts(range(1,ymdDays(y,m)),'日',d)}</select></fieldset>`;
+}
 function riseView(){
   const b=birth||{date:'',time:'',city:'',lat:'',lon:'',tz:8};
   let out='';
@@ -39,7 +50,7 @@ function riseView(){
     +card('月亮星座（內在情緒）',r.moon,`情緒上${MOONSIGN[r.moon][0]}。充電方式：${MOONSIGN[r.moon][1]}。`)
     +`<section class="card"><p class="sub">同一出生時刻</p><p>太陽星座（核心自我）：<b>${sn(r.sun)}</b></p><p class="sub">用上升星座看每日、每週運勢時，宮位即以上升星座起算（整宮制），比用太陽星座更貼近個人。性格描述屬占星傳統說法，沒有科學根據。</p></section>`;
   }
-  return `<form class="card" id="birth" autocomplete="off"><label>出生日期（國曆）<input type="date" name="date" min="1900-01-01" max="2050-12-31" required value="${b.date}"></label>
+  return `<form class="card" id="birth" autocomplete="off">${ymdFields(b.date)}
   <label>出生時間（24 小時制）<input type="time" name="time" required value="${b.time}"></label>
   <label>出生地<select name="city" required><option value="" ${b.city?'':'selected'}>請選擇</option>${[...Object.keys(CITIES),'其他'].map(c=>`<option ${c===b.city?'selected':''}>${c}</option>`).join('')}</select></label>
   <div id="custom" ${b.city==='其他'?'':'hidden'}><label>緯度（北正南負）<input type="number" name="lat" step="0.01" min="-66" max="66" value="${b.lat}"></label><label>經度（東正西負）<input type="number" name="lon" step="0.01" min="-180" max="180" value="${b.lon}"></label><label>當時的 UTC 時差（含日光節約）<input type="number" name="tz" step="0.25" min="-12" max="14" value="${b.tz}"></label></div>
@@ -50,7 +61,9 @@ function riseView(){
 function bindRise(){
   const f=$('#birth');
   f.city.onchange=()=>{const c=f.city.value==='其他';$('#custom').hidden=!c;['lat','lon','tz'].forEach(n=>f[n].required=c)};f.city.onchange();
-  f.onsubmit=e=>{e.preventDefault();birth=Object.fromEntries(new FormData(f));birth.keep?store.set('birth',JSON.stringify(birth)):store.del('birth');render()};
+  f.onsubmit=e=>{e.preventDefault();const {y,m,d,...rest}=Object.fromEntries(new FormData(f));
+    birth={...rest,date:`${y}-${pad(m)}-${pad(d)}`};birth.keep?store.set('birth',JSON.stringify(birth)):store.del('birth');render()};
+  f.y.onchange=f.m.onchange=()=>{const max=ymdDays(+f.y.value,+f.m.value),cur=+f.d.value;f.d.innerHTML=opts(range(1,max),'日',cur>max?0:cur)};
   f.keep.onchange=()=>{if(!f.keep.checked){store.del('birth');if(birth)delete birth.keep}};
   $('#clear').onclick=()=>{birth=null;store.del('birth');render()};
   document.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{sign=+b.dataset.use;store.set('sign',sign);tab='day';showSigns=true;render();scrollTo(0,0)});

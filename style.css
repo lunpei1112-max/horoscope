@@ -88,3 +88,8 @@ nav button:nth-child(1){--c:#8b3cf7}nav button:nth-child(2){--c:#d6246e}nav butt
 /* iOS Safari 的日期／時間欄位有自己的固定寬度，會超出卡片 */
 #birth input[type=date],#birth input[type=time]{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:2.8em;text-align:left}
 #birth input::-webkit-date-and-time-value{text-align:left;margin:0}
+
+#birth .ymd{border:0;padding:0;margin:0 0 10px;min-width:0;display:flex;gap:6px}
+#birth .ymd legend{padding:0;margin-bottom:4px}
+#birth .ymd select{flex:1;min-width:0;width:auto;margin:0;padding-left:8px;padding-right:4px}
+#birth .ymd select[name=y]{flex:1.4}
