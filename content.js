@@ -1,4 +1,4 @@
-const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const SIGNS=[
 ['牡羊座','♈','3/21–4/19','火','開創','火星','行動力強、直接、敢開第一槍','急躁、三分鐘熱度'],
 ['金牛座','♉','4/20–5/20','土','固定','金星','穩定務實、耐力好、重感官品質','固執、抗拒改變'],

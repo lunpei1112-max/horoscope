@@ -17,7 +17,9 @@ const RISE=['給人直接、有衝勁的第一印象','給人沉穩、可靠的�
 const DESC=['被果斷、有行動力的人吸引','重視穩定、實際付出的伴侶','喜歡能聊天、腦筋靈活的對象','需要懂照顧、有情感安全感的關係','欣賞熱情、自信又大方的人','看重細心、能分擔日常的伴侶','追求平等、講理的合作關係','期待專注而深度的連結','喜歡樂觀、能一起探索的對象','傾向認真、能長期規劃的關係','需要保有空間、像朋友的伴侶','容易被溫柔、有同理心的人打動'];
 /* 月亮星座：情緒需求、充電方式 */
 const MOONSIGN=[['需要行動和即時回應','動一動、直接把話說開'],['需要安穩和可預期','好好吃飯、接觸喜歡的質感事物'],['需要交流和新鮮資訊','聊天、閱讀、換個話題'],['需要歸屬感和被照顧','待在熟悉的地方、和親近的人相處'],['需要被看見和肯定','做創作、玩樂、得到真心讚美'],['需要秩序和幫得上忙','整理環境、完成一件具體小事'],['需要和諧與陪伴','和人好好商量、欣賞美的事物'],['需要深度信任和隱私','獨處沉澱、和信得過的人深談'],['需要自由和意義感','出門走走、學新東西'],['需要掌控感和實際成果','訂計畫、一步步完成'],['需要空間和獨立思考','和同好交流、做自己的實驗'],['需要情感共鳴和想像空間','音樂、休息、安靜獨處']];
+/* 出生資料預設只留在記憶體；勾選「記住」才寫入裝置。沒有勾選紀錄的舊資料一律刪除。 */
 let birth;try{birth=JSON.parse(store.get('birth'))}catch(e){}
+if(!birth?.keep){birth=null;store.del('birth')}
 function calc(b){
   const custom=b.city==='其他';
   const [lat,lon]=custom?[+b.lat,+b.lon]:CITIES[b.city];
@@ -37,17 +39,19 @@ function riseView(){
     +card('月亮星座（內在情緒）',r.moon,`情緒上${MOONSIGN[r.moon][0]}。充電方式：${MOONSIGN[r.moon][1]}。`)
     +`<section class="card"><p class="sub">同一出生時刻</p><p>太陽星座（核心自我）：<b>${sn(r.sun)}</b></p><p class="sub">用上升星座看每日、每週運勢時，宮位即以上升星座起算（整宮制），比用太陽星座更貼近個人。性格描述屬占星傳統說法，沒有科學根據。</p></section>`;
   }
-  return `<form class="card" id="birth"><label>出生日期（國曆）<input type="date" name="date" min="1900-01-01" max="2050-12-31" required value="${b.date}"></label>
+  return `<form class="card" id="birth" autocomplete="off"><label>出生日期（國曆）<input type="date" name="date" min="1900-01-01" max="2050-12-31" required value="${b.date}"></label>
   <label>出生時間（24 小時制）<input type="time" name="time" required value="${b.time}"></label>
   <label>出生地<select name="city">${[...Object.keys(CITIES),'其他'].map(c=>`<option ${c===b.city?'selected':''}>${c}</option>`).join('')}</select></label>
   <div id="custom" ${b.city==='其他'?'':'hidden'}><label>緯度（北正南負）<input type="number" name="lat" step="0.01" min="-66" max="66" value="${b.lat}"></label><label>經度（東正西負）<input type="number" name="lon" step="0.01" min="-180" max="180" value="${b.lon}"></label><label>當時的 UTC 時差（含日光節約）<input type="number" name="tz" step="0.25" min="-12" max="14" value="${b.tz}"></label></div>
+  <label class="keep"><input type="checkbox" name="keep" ${b.keep?'checked':''}> 記住出生資料（存在這支裝置）</label>
   <button type="submit">計算</button> <button type="button" id="clear">清除資料</button>
-  <p class="sub">資料只存在這支裝置。不知道出生時間就無法算出上升星座（約每 2 小時換一座）。</p></form>${out}`;
+  <p class="sub">資料不會上傳。不勾「記住」就不儲存，關閉或重新整理 App 後消失。不知道出生時間就無法算出上升星座（約每 2 小時換一座）。</p></form>${out}`;
 }
 function bindRise(){
   const f=$('#birth');
   f.city.onchange=()=>{const c=f.city.value==='其他';$('#custom').hidden=!c;['lat','lon','tz'].forEach(n=>f[n].required=c)};f.city.onchange();
-  f.onsubmit=e=>{e.preventDefault();birth=Object.fromEntries(new FormData(f));store.set('birth',JSON.stringify(birth));render()};
-  $('#clear').onclick=()=>{birth=null;store.set('birth','null');render()};
+  f.onsubmit=e=>{e.preventDefault();birth=Object.fromEntries(new FormData(f));birth.keep?store.set('birth',JSON.stringify(birth)):store.del('birth');render()};
+  f.keep.onchange=()=>{if(!f.keep.checked){store.del('birth');if(birth)delete birth.keep}};
+  $('#clear').onclick=()=>{birth=null;store.del('birth');render()};
   document.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{sign=+b.dataset.use;store.set('sign',sign);tab='day';showSigns=true;render();scrollTo(0,0)});
 }
