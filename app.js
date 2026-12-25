@@ -37,6 +37,8 @@ function basisTable(sky,d){
   return `<details class="why"><summary>為什麼是 ${d.score} 分</summary><table><tr><th>行星</th><th>依據</th><th>加減</th></tr><tr><td>基準</td><td>本 App 設定</td><td>${BASE}</td></tr>${d.rows.map(r=>`<tr><td>${PNAME[r.p]}<small>${sn(sky[r.p].sign)}</small></td><td>${r.why}</td><td class="${r.pts>0?'good':r.pts<0?'bad':''}">${signed(r.pts)}</td></tr>`).join('')}<tr><td>合計</td><td>${d.raw===d.score?'':'超出範圍，限制在 30–98'}</td><td><b>${d.score}</b></td></tr></table></details>`;
 }
 const stars=n=>{const k=n>=85?5:n>=73?4:n>=60?3:n>=48?2:1;return '★'.repeat(k)+'<i>'+'★'.repeat(5-k)+'</i>'};
+const level=n=>n>=85?'很順':n>=73?'順':n>=60?'不錯':n>=48?'普通':'保守些';
+const TERMS=`<details class="card"><summary>看不懂的詞？白話說明</summary><dl class="terms">${[['分數','30～98。85 以上很順、73 以上順、60 以上不錯、48 以上普通，再低就保守些。'],['宮位','把生活分成 12 個領域，例如第 2 宮管金錢、第 7 宮管伴侶。'],['相位','兩顆星之間的角度。'],['合相','兩星靠在一起，力量放大。'],['六分相／三分相','相隔 60°／120°，傳統視為順利。'],['四分相／對分相','相隔 90°／180°，傳統視為有壓力、需要調整。'],['逆行','從地球看行星像在倒退，傳統建議多檢查、先整理。'],['月相','新月到滿月再到殘月的週期。'],['好時段','本 App 自訂：月亮與其他行星成順相位的前後 2 小時。'],['貴人星座','本 App 自訂：當天分數高、又和你成順相位的星座。']].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></details>`;
 function phaseName(p){return ['新月','眉月','上弦月','盈凸月','滿月','虧凸月','下弦月','殘月'][Math.floor((p+22.5)/45)%8]}
 function phaseTip(p){return p<45||p>=337?'適合立新目標，先從小步開始。':p<135?'能量漸增，遇到卡關要做調整。':p<225?'事情見分曉、情緒放大，先看清再回應。':'適合收成、分享與清理，不宜貪多。'}
 function hash(str){let h=2166136261;for(const c of str){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
@@ -69,28 +71,33 @@ function dayView(){
   const extra={love:['Venus'],work:['Mercury','Mars'],money:['Jupiter','Venus'],all:['Sun']};
   const L=lucky(sky,s);
   const cards=keys.map(([k,n,i])=>{const d=detail(sky,s,k), sc=d.score;
-    return `<section class="card d-${k}"><h3><u></u>${n}<span class="stars">${stars(sc)}</span><em>${sc}</em></h3><p>${P.text[i]}</p><details class="why"><summary>展開看依據</summary><p class="sub">月亮在${sn(sky.Moon.sign)}＝第${mh}宮（${HOUSE[mh-1]}）</p><ul>${extra[k].map(p=>pl(sky,s,p)).join('')}</ul></details>${basisTable(sky,d)}</section>`}).join('');
+    return `<section class="card d-${k}"><h3><u></u>${n}<span class="stars">${stars(sc)}</span><em>${sc}</em></h3><p class="lv">${level(sc)}</p><p>${P.text[i]}</p><details class="why"><summary>星象依據</summary><p class="sub">月亮在${sn(sky.Moon.sign)}＝第${mh}宮（${HOUSE[mh-1]}）</p><ul>${extra[k].map(p=>pl(sky,s,p)).join('')}</ul></details>${basisTable(sky,d)}</section>`}).join('');
   const asp=Astro.BODIES.map(p=>{const a=aspect(sky[p].lon,s);return `<tr><td>${PNAME[p]}</td><td>${sn(sky[p].sign).slice(0,-1)} ${Math.floor(sky[p].deg)}°${sky[p].retro?' ℞':''}</td><td>${houseOf(sky[p].sign,s)}宮</td><td class="${a?(a.v>0?'good':'bad'):''}">${a?a.n:'—'}</td></tr>`}).join('');
   let trend='';
   for(let i=-3;i<=3;i++){const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+i);const ds=iso(d),sc=fullDay(segments(ds),s,'all').score;
     trend+=`<button data-d="${ds}" class="${i?'':'on'}"><span style="height:${sc*.7}px"></span><b>${sc}</b><small>${d.getUTCMonth()+1}/${d.getUTCDate()}</small></button>`}
   const times=segs.map((g,i)=>`${hm(g.a)}–${i===segs.length-1?'24:00':hm(g.b)}`);
   const swap=segs.length<2?'':`<p class="warn">月亮 ${hm(segs[1].a)} 從${sn(segs[0].sky.Moon.sign)}進入${sn(segs[1].sky.Moon.sign)}（時間誤差約 10 分鐘），今天分兩段看：</p><div class="segs">${segs.map((g,i)=>`<button data-seg="${i}" class="${i===si?'on':''}">${times[i]}<small>月亮在${sn(g.sky.Moon.sign)}・整體 ${score(g.sky,s,'all')}</small></button>`).join('')}</div>`;
-  return `${swap}<section class="card hero"><p class="sub">月亮在${sn(sky.Moon.sign)}・你的第${mh}宮「${HOUSE[mh-1]}」・${phaseName(sky.phase)}</p>
-  <p class="remind">${P.remind}</p>
-  <p><b class="good">可以做</b></p><ul>${P.dos.map(x=>`<li>${x}</li>`).join('')}</ul>
-  <p><b class="bad">要避免</b></p><ul>${P.donts.map(x=>`<li>${x}</li>`).join('')}</ul>
+  const [bn,bs]=keys.slice(1).map(([k,n])=>[n,score(sky,s,k)]).sort((x,y)=>y[1]-x[1])[0];
+  return `${swap}<section class="card hero"><p class="remind">${P.remind}</p>
+  <h3>今日三重點</h3><ol class="top3">
+  <li><small>最順的領域</small><b>${bn}　${bs} 分（${level(bs)}）</b></li>
+  <li><small class="good">可以做</small><b>${P.dos[0]}</b></li>
+  <li><small class="bad">要避免</small><b>${P.donts[0]}</b></li></ol>
   <p><b>好時段</b>　${P.good||'今天沒有明顯好時段'}${P.care?`<br><b>留意時段</b>　${P.care}`:''}</p>
   <p><b>貴人星座</b>　${P.helpers.map(sn).join('、')}</p>
-  <details class="why"><summary>今日重點的依據</summary><p class="sub">月亮過第${mh}宮；日月夾角 ${Math.round(sky.phase)}°（${phaseName(sky.phase)}）：${phaseTip(sky.phase)}</p>
+  <div class="lucky"><span><i style="background:${L.c[1]}"></i>幸運色 ${L.c[0]}</span><span>幸運數字 <b>${L.nums.join('、')}</b></span></div>
+  ${P.dos.length>1||P.donts.length>1?`<details class="why"><summary>更多行動建議</summary><ul>${P.dos.slice(1).map(x=>`<li>可以做：${x}</li>`).join('')}${P.donts.slice(1).map(x=>`<li>要避免：${x}</li>`).join('')}</ul></details>`:''}
+  <details class="why"><summary>這些是怎麼算的</summary><p class="sub">月亮在${sn(sky.Moon.sign)}，走到你的第${mh}宮「${HOUSE[mh-1]}」；日月夾角 ${Math.round(sky.phase)}°（${phaseName(sky.phase)}）：${phaseTip(sky.phase)}</p>
   <p class="sub">${P.hits.length?P.hits.map(h=>`${hm(h.t)} 月亮與${PNAME[h.p]}${h.name}`).join('；'):'今天月亮沒有與其他行星成準確相位'}。整天判定：${['偏順','平穩','偏緊'][P.st]}。</p>
-  <p class="sub">本 App 自訂：時段取相位前後 2 小時；貴人星座取與本座成六分或三分相中，當天整體分數最高的兩個。</p></details>
-  <div class="lucky"><span><i style="background:${L.c[1]}"></i>幸運色 ${L.c[0]}</span><span>幸運數字 <b>${L.nums.join('、')}</b></span></div><p class="sub">幸運色與數字屬趣味項目，沒有占星典籍推算依據。${L.why}。</p></section>
+  <p class="sub">本 App 自訂：時段取相位前後 2 小時；貴人星座取與本座成六分或三分相中，當天整體分數最高的兩個。</p>
+  <p class="sub">幸運色與數字屬趣味項目，沒有占星典籍推算依據。${L.why}。</p></details></section>
   ${retroNote(sky)}${cards}
   <section class="card"><h3>前後三天走勢</h3><p class="sub">整體分數；換座日依兩段時間長短加權。</p><div class="trend">${trend}</div></section>
   <details class="card"><summary>深入：長期行運與推算依據</summary><ul>${['Jupiter','Saturn'].map(p=>pl(sky,s,p)).join('')}</ul>
   <table><tr><th>行星</th><th>位置</th><th>太陽宮</th><th>相位</th></tr>${asp}</table>
   </details>
+  ${TERMS}
   ${SOURCES}`;
 }
 /* 月亮換座：以台灣時間 00:00–24:00 切段，找到換座的分鐘 */
