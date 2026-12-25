@@ -93,3 +93,7 @@ nav button:nth-child(1){--c:#8b3cf7}nav button:nth-child(2){--c:#d6246e}nav butt
 #birth .ymd legend{padding:0;margin-bottom:4px}
 #birth .ymd select{flex:1;min-width:0;width:auto;margin:0;padding-left:8px;padding-right:4px}
 #birth .ymd select[name=y]{flex:1.4}
+
+.hero .remind{font-size:1.15em;font-weight:700}
+.hero ul{margin:4px 0 10px;padding-left:20px}
+.hero li{margin:2px 0}

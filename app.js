@@ -64,12 +64,12 @@ function retroNote(sky){
   return Object.keys(tips).filter(p=>sky[p].retro).map(p=>`<p class="warn">${tips[p]}</p>`).join('');
 }
 function dayView(){
-  const segs=segments(date), si=currentSeg(segs), sky=segs[si].sky, s=sign, mh=houseOf(sky.Moon.sign,s), M=MOON[mh-1];
+  const segs=segments(date), si=currentSeg(segs), sky=segs[si].sky, s=sign, mh=houseOf(sky.Moon.sign,s), P=plan(date,sky,s);
   const keys=[['all','整體',0],['love','愛情',1],['work','工作',2],['money','財運',3]];
   const extra={love:['Venus'],work:['Mercury','Mars'],money:['Jupiter','Venus'],all:['Sun']};
   const L=lucky(sky,s);
   const cards=keys.map(([k,n,i])=>{const d=detail(sky,s,k), sc=d.score;
-    return `<section class="card d-${k}"><h3><u></u>${n}<span class="stars">${stars(sc)}</span><em>${sc}</em></h3><p>${M[i]}</p><p class="sub">依據：月亮在${sn(sky.Moon.sign)}＝第${mh}宮（${HOUSE[mh-1]}）</p><ul>${extra[k].map(p=>pl(sky,s,p)).join('')}</ul>${basisTable(sky,d)}</section>`}).join('');
+    return `<section class="card d-${k}"><h3><u></u>${n}<span class="stars">${stars(sc)}</span><em>${sc}</em></h3><p>${P.text[i]}</p><details class="why"><summary>展開看依據</summary><p class="sub">月亮在${sn(sky.Moon.sign)}＝第${mh}宮（${HOUSE[mh-1]}）</p><ul>${extra[k].map(p=>pl(sky,s,p)).join('')}</ul></details>${basisTable(sky,d)}</section>`}).join('');
   const asp=Astro.BODIES.map(p=>{const a=aspect(sky[p].lon,s);return `<tr><td>${PNAME[p]}</td><td>${sn(sky[p].sign).slice(0,-1)} ${Math.floor(sky[p].deg)}°${sky[p].retro?' ℞':''}</td><td>${houseOf(sky[p].sign,s)}宮</td><td class="${a?(a.v>0?'good':'bad'):''}">${a?a.n:'—'}</td></tr>`}).join('');
   let trend='';
   for(let i=-3;i<=3;i++){const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+i);const ds=iso(d),sc=fullDay(segments(ds),s,'all').score;
@@ -77,9 +77,14 @@ function dayView(){
   const times=segs.map((g,i)=>`${hm(g.a)}–${i===segs.length-1?'24:00':hm(g.b)}`);
   const swap=segs.length<2?'':`<p class="warn">月亮 ${hm(segs[1].a)} 從${sn(segs[0].sky.Moon.sign)}進入${sn(segs[1].sky.Moon.sign)}（時間誤差約 10 分鐘），今天分兩段看：</p><div class="segs">${segs.map((g,i)=>`<button data-seg="${i}" class="${i===si?'on':''}">${times[i]}<small>月亮在${sn(g.sky.Moon.sign)}・整體 ${score(g.sky,s,'all')}</small></button>`).join('')}</div>`;
   return `${swap}<section class="card hero"><p class="sub">月亮在${sn(sky.Moon.sign)}・你的第${mh}宮「${HOUSE[mh-1]}」・${phaseName(sky.phase)}</p>
-  <p>${M[0]}${phaseTip(sky.phase)}</p>
-  <p class="sub">依據：月亮過第${mh}宮；日月夾角 ${Math.round(sky.phase)}°（${phaseName(sky.phase)}）</p>
-  <p><b class="good">宜</b> ${M[4]}　<b class="bad">忌</b> ${M[5]}</p>
+  <p class="remind">${P.remind}</p>
+  <p><b class="good">可以做</b></p><ul>${P.dos.map(x=>`<li>${x}</li>`).join('')}</ul>
+  <p><b class="bad">要避免</b></p><ul>${P.donts.map(x=>`<li>${x}</li>`).join('')}</ul>
+  <p><b>好時段</b>　${P.good||'今天沒有明顯好時段'}${P.care?`<br><b>留意時段</b>　${P.care}`:''}</p>
+  <p><b>貴人星座</b>　${P.helpers.map(sn).join('、')}</p>
+  <details class="why"><summary>今日重點的依據</summary><p class="sub">月亮過第${mh}宮；日月夾角 ${Math.round(sky.phase)}°（${phaseName(sky.phase)}）：${phaseTip(sky.phase)}</p>
+  <p class="sub">${P.hits.length?P.hits.map(h=>`${hm(h.t)} 月亮與${PNAME[h.p]}${h.name}`).join('；'):'今天月亮沒有與其他行星成準確相位'}。整天判定：${['偏順','平穩','偏緊'][P.st]}。</p>
+  <p class="sub">本 App 自訂：時段取相位前後 2 小時；貴人星座取與本座成六分或三分相中，當天整體分數最高的兩個。</p></details>
   <div class="lucky"><span><i style="background:${L.c[1]}"></i>幸運色 ${L.c[0]}</span><span>幸運數字 <b>${L.nums.join('、')}</b></span></div><p class="sub">幸運色與數字屬趣味項目，沒有占星典籍推算依據。${L.why}。</p></section>
   ${retroNote(sky)}${cards}
   <section class="card"><h3>前後三天走勢</h3><p class="sub">整體分數；換座日依兩段時間長短加權。</p><div class="trend">${trend}</div></section>
@@ -90,6 +95,37 @@ function dayView(){
 }
 /* 月亮換座：以台灣時間 00:00–24:00 切段，找到換座的分鐘 */
 const hm=t=>{const d=new Date(t+8*3600e3);return pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())};
+/* v1.4：當天月亮與其他行星的度數相位（台灣時間），用來定順緊與時段 */
+const DEG={0:'合相',60:'六分相',90:'四分相',120:'三分相',180:'對分相',240:'三分相',270:'四分相',300:'六分相'};
+const hitCache={};
+function moonHits(ds){
+  if(hitCache[ds])return hitCache[ds];
+  const t0=Date.parse(ds+'T00:00:00+08:00'), out=[], gap=(q,p,a)=>((q.Moon.lon-q[p].lon-a)%360+540)%360-180;
+  let prev=Astro.sky(new Date(t0));
+  for(let t=t0+18e5;t<=t0+86400e3;t+=18e5){
+    const cur=Astro.sky(new Date(t));
+    for(const p of Astro.BODIES){ if(p==='Moon')continue;
+      for(const a in DEG){const x=gap(prev,p,+a), y=gap(cur,p,+a);
+        if(x<0&&y>=0&&y<10){const at=t-18e5+18e5*(-x)/(y-x);
+          const v=+a%180===0&&+a===0?(NATURE[p]>0?1:NATURE[p]<0?-1:0):(+a===90||+a===180||+a===270)?-1:1;
+          out.push({p,name:DEG[a],t:at,v});}}}
+    prev=cur;
+  }
+  return hitCache[ds]=out.sort((m,n)=>m.t-n.t);
+}
+function plan(ds,sky,s){
+  const hits=moonHits(ds), sum=hits.reduce((t,h)=>t+h.v,0), st=sum>0?0:sum<0?2:1;
+  const D=DAY[houseOf(sky.Moon.sign,s)-1], t0=Date.parse(ds+'T00:00:00+08:00');
+  const span=list=>{const r=[];for(const h of list){const a=Math.max(t0,h.t-72e5),b=Math.min(t0+86400e3,h.t+72e5),l=r[r.length-1];if(l&&a<=l[1])l[1]=b;else r.push([a,b])}
+    return r.map(([a,b])=>`${hm(a)}–${b>=t0+86400e3?'24:00':hm(b)}`).join('、')};
+  const up=hits.find(h=>h.v>0), down=hits.find(h=>h.v<0);
+  const helpers=SIGNS.map((x,i)=>i).filter(i=>[2,4].includes(dist(s,i))).map(i=>[i,fullDay(segments(ds),i,'all').score]).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);
+  return {st,D,hits,
+    text:[['all','Sun'],['love','Venus'],['work','Mars'],['money','Mercury']].map(([k,p],i)=>{const h=hits.find(x=>x.v);return D[i][st]+BG[k][houseOf(sky[p].sign,s)-1]+(h?HIT[h.p][h.v>0?0:1][i]:'')}), remind:D[4][st],
+    dos:[D[5][st===2?1:0],up?PDO[up.p]:SUNDO[houseOf(sky.Sun.sign,s)-1]],
+    donts:[D[5][2],down?PNO[down.p]:sky.phase>=135&&sky.phase<225?'情緒高點時定案':null].filter(Boolean),
+    good:span(hits.filter(h=>h.v>0)), care:span(hits.filter(h=>h.v<0)), helpers};
+}
 function segments(ds){
   const t0=Date.parse(ds+'T00:00:00+08:00'), t1=t0+86400e3, moonAt=t=>Astro.sky(new Date(t)).Moon.sign;
   const first=moonAt(t0), seg=(a,b)=>({a,b,w:(b-a)/86400e3,sky:Astro.sky(new Date((a+b)/2))});

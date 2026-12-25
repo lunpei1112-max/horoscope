@@ -146,7 +146,7 @@ function drawCard(){
   const wrap=(t,y)=>{font(40);x.fillStyle='#2b1b4d';let l='';for(const ch of t){if(x.measureText(l+ch).width>860&&!'。，、；：！？」'.includes(ch)){x.fillText(l,110,y);y+=62;l=''}l+=ch}x.fillText(l,110,y);return y+62};
   let scores,label,body,foot;
   if(week){const st=weekStart(date),W=weekData(st,s);label=`${md(st)}～${md(addDays(st,6))} 週運`;scores=W.dom;body=TIER.all[tierOf(W.dom.all.score)][0];foot=`最順 ${wd(W.best.ds)}・留意 ${wd(W.worst.ds)}`}
-  else{const g=segments(date),sky=g[currentSeg(g)].sky,M=MOON[houseOf(sky.Moon.sign,s)-1];label=`${date.replace(/-/g,'/')} 運勢`;scores=Object.fromEntries(Object.keys(WEIGHT).map(k=>[k,{score:score(sky,s,k)}]));body=M[0];foot=`宜 ${M[4]}　忌 ${M[5]}`}
+  else{const g=segments(date),sky=g[currentSeg(g)].sky,P=plan(date,sky,s);label=`${date.replace(/-/g,'/')} 運勢`;scores=Object.fromEntries(Object.keys(WEIGHT).map(k=>[k,{score:score(sky,s,k)}]));body=P.remind;foot=`做：${P.dos[0]}　避免：${P.donts[0]}`}
   say(`${SIGNS[s][1]}\uFE0E ${sn(s)}`,200,88,'#7b2ff7','bold');say(label,280,44,'#6d5a8c');
   [['all','整體'],['love','愛情'],['work','工作'],['money','財運']].forEach(([k,n],i)=>{const y=400+i*100,v=scores[k].score;say(n,y,48);const col=['#8b3cf7','#ec2f7b','#1677e8','#e8890c'][i];x.fillStyle='#eee8fa';x.fillRect(260,y-32,600,28);x.fillStyle=col;x.fillRect(260,y-32,v*6,28);font(48,'bold');x.fillText(v,890,y)});
   const y=wrap(body,860);wrap(foot,y+40);
