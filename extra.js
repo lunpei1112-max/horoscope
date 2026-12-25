@@ -57,7 +57,7 @@ function longView(){
     const sunH=houseOf(skyOf(`${y}-${pad(m)}-15`).Sun.sign,s);
     return head+`<section class="card hero"><h2>${y} 年 ${m} 月</h2><p>${TREND[tierOf(all)]}本月中旬太陽在你的第${sunH}宮，主題是「${HOUSE[sunH-1]}」：${PL.Sun.t[sunH-1]}</p>${domainBars(days)}</section>
     <section class="card"><h3>整體分數月曆</h3><div class="cal">${cal}</div><p class="sub">點日期看當天分析。最順：${rank.slice(0,3).map(d=>md(d.ds)).join('、')}；留意：${rank.slice(-3).map(d=>md(d.ds)).join('、')}</p></section>
-    <section class="card"><h3>本月天象</h3>${evList(skyEvents(`${y}-${pad(m)}-01`,n))}</section>${SOURCES}`;
+    <section class="card"><h3>本月天象</h3>${evList(skyEvents(`${y}-${pad(m)}-01`,n))}</section>${outerCards()}${SOURCES}`;
   }
   const months=Array.from({length:12},(_,i)=>Array.from({length:daysIn(y,i+1)},(_,d)=>dayScores(`${y}-${pad(i+1)}-${pad(d+1)}`,s)));
   const mv=months.map(x=>avg(x.map(d=>d.all))), best=mv.indexOf(Math.max(...mv)), worst=mv.indexOf(Math.min(...mv));
@@ -65,7 +65,30 @@ function longView(){
   return head+`<section class="card hero"><h2>${y} 年度運勢</h2><p>相對最順的是 ${best+1} 月，最需要放慢的是 ${worst+1} 月。</p>${domainBars(months.flat())}</section>
   <section class="card"><h3>逐月走勢</h3><div class="trend year">${mv.map((v,i)=>`<button data-m="${i+1}"><b>${v}</b><span style="height:${Math.max(4,(v-40)*2)}px"></span><small>${i+1}月</small></button>`).join('')}</div><p class="sub">長條放大顯示 40 分以上的差距。點月份看詳情。</p></section>
   <section class="card"><h3>年度主軸（年中位置）</h3><ul>${pl(mid,s,'Jupiter')}${pl(mid,s,'Saturn')}</ul></section>
-  <section class="card"><h3>年度重要轉折</h3>${evList(skyEvents(y+'-01-01',y%4?365:366).filter(e=>e.type==='食'||e.type==='逆行'||/木星進入|土星進入/.test(e.title)))}</section>${SOURCES}`;
+  <section class="card"><h3>年度重要轉折</h3>${evList(skyEvents(y+'-01-01',y%4?365:366).filter(e=>e.type==='食'||e.type==='逆行'||/木星進入|土星進入/.test(e.title)))}</section>${outerCards()}${SOURCES}`;
+}
+/* 外行星：目前重點與當年重要日子（台灣中午逐日比對） */
+const outerCache={};
+function outerEvents(y){
+  if(outerCache[y])return outerCache[y];
+  const out=[]; let prev=Astro.outer(new Date(Date.UTC(y,0,1,4)-864e5));
+  for(let t=Date.UTC(y,0,1,4);t<Date.UTC(y+1,0,1,4);t+=864e5){const o=Astro.outer(new Date(t));
+    for(const p of Astro.OUTER){
+      if(o[p].retro!==prev[p].retro)out.push({ds:iso(new Date(t)),title:`${OUTNAME[p]}${o[p].retro?'開始逆行':'恢復順行'}`});
+      if(o[p].sign!==prev[p].sign)out.push({ds:iso(new Date(t)),title:`${OUTNAME[p]}進入${sn(o[p].sign)}`});
+    }
+    prev=o}
+  return outerCache[y]=out;
+}
+function outerCards(){
+  const y=+date.slice(0,4), now=Astro.outer(new Date(date+'T04:00:00Z')), ev=outerEvents(y);
+  return `<section class="card"><h3>長期重點（天王・海王・冥王）</h3><p class="sub">${md(date)} 的位置，以${sn(sign)}起算宮位。影響以「年」計，不列入每日分數。</p><ul>${Astro.OUTER.map(p=>{const h=houseOf(now[p].sign,sign);return `<li><b>${OUTNAME[p]}在${sn(now[p].sign)}${now[p].retro?'（逆行）':''} → 第${h}宮「${HOUSE[h-1]}」</b><span>${OUTTHEME[p]}：${TRANSOUT[p][h-1]}</span></li>`}).join('')}</ul></section>
+  <section class="card"><h3>${y} 年重要日子</h3>${ev.length?`<ul>${ev.map(e=>`<li><b>${md(e.ds)} ${e.title}</b></li>`).join('')}</ul>`:'<p>今年這三顆星沒有換座或逆行轉換。</p>'}<p class="sub">逆行期間傳統建議多檢查、先整理。日期可能與其他來源差 1～2 天。</p></section>`;
+}
+function natalOuter(chart){
+  const o=Astro.outer(chart.utc);
+  return `<section class="card"><h3>外行星（世代行星）</h3><ul>${Astro.OUTER.map(p=>{const h=houseOf(o[p].sign,chart.r.rise), edge=o[p].deg<.1||o[p].deg>29.9;
+    return `<li><b>${OUTNAME[p]}在${sn(o[p].sign)} ${Math.floor(o[p].deg)}° → 第${h}宮「${HOUSE[h-1]}」</b><span>${NATALOUT[p][h-1]}</span><span class="sub">世代特性：同一段時間出生的人多半相同，傾向在「${SIGNKEY[o[p].sign]}」上${p==='Uranus'?'求變':p==='Neptune'?'寄託理想':'經歷深層改造'}。${edge?'很接近星座交界，可能有誤差。':''}</span></li>`}).join('')}</ul><p class="sub">個人差異主要看宮位，宮位需要準確的出生時間與地點。占星傳統說法，沒有科學根據。</p></section>`;
 }
 /* ---- 個人行運與星盤 ---- */
 const ANG=[[0,'合相',0],[60,'六分相',1],[90,'四分相',-1],[120,'三分相',1],[180,'對分相',-1]];
@@ -77,7 +100,7 @@ const GLYPH={Sun:'☉',Moon:'☽',Mercury:'☿',Venus:'♀',Mars:'♂',Jupiter:'
 function natalChart(){
   const r=calc(birth), c=birth.city==='其他', utc=c?Date.parse(birth.date+'T'+birth.time+':00Z')-birth.tz*3600e3:taipeiUTC(birth.date,birth.time);
   const sky=Astro.sky(new Date(utc));
-  return {r,sky,pts:{...Object.fromEntries(Astro.BODIES.map(p=>[p,sky[p].lon])),Asc:r.asc}};
+  return {r,sky,utc:new Date(utc),pts:{...Object.fromEntries(Astro.BODIES.map(p=>[p,sky[p].lon])),Asc:r.asc}};
 }
 function transits(chart,sky){
   const out=[];
@@ -110,9 +133,9 @@ function natalView(){
   const tone=v=>v>0?'順勢，可主動運用。':v<0?'有張力，放慢並多確認。':'能量集中，留意它帶出的主題。';
   return `<section class="card hero"><h3>${md(date)} 個人行運<span class="stars">${stars(sc)}</span><em>${sc}</em></h3>
   ${tr.length?`<ul>${tr.map(x=>`<li><b class="${x.v>0?'good':x.v<0?'bad':''}">行運${PNAME[x.t]} ${x.name} 本命${npName(x.n)}</b><span>${TTHEME[x.t]}碰上你的${NTHEME[x.n]}：${tone(x.v)}<small class="sub">（差 ${x.o.toFixed(1)}°）</small></span></li>`).join('')}</ul>`:'<p>今天沒有明顯的行運相位，照平常步調即可。</p>'}
-  <p class="sub">取當天台灣中午，比對出生時 7 顆行星與上升點；不含天王、海王、冥王星。分數＝63＋各相位（越精準影響越大），為本 App 自訂。</p></section>
+  <p class="sub">取當天台灣中午，比對出生時 7 顆行星與上升點；行運分數不含天王、海王、冥王星。分數＝63＋各相位（越精準影響越大），為本 App 自訂。</p></section>
   <section class="card"><h3>你的星盤</h3>${wheel(chart)}<p class="sub">外圈星座、內圈數字是宮位；綠線為和諧相位，紅線為緊張相位。</p>
-  <table><tr><th>行星</th><th>星座度數</th><th>宮</th></tr>${Astro.BODIES.map(p=>`<tr><td>${GLYPH[p]}\uFE0E ${PNAME[p]}</td><td>${sn(chart.sky[p].sign)} ${Math.floor(chart.sky[p].deg)}°</td><td>${houseOf(chart.sky[p].sign,chart.r.rise)}</td></tr>`).join('')}</table></section>`+riseView();
+  <table><tr><th>行星</th><th>星座度數</th><th>宮</th></tr>${Astro.BODIES.map(p=>`<tr><td>${GLYPH[p]}\uFE0E ${PNAME[p]}</td><td>${sn(chart.sky[p].sign)} ${Math.floor(chart.sky[p].deg)}°</td><td>${houseOf(chart.sky[p].sign,chart.r.rise)}</td></tr>`).join('')}</table></section>`+natalOuter(chart)+riseView();
 }
 /* ---- 日記 ---- */
 const readDiary=()=>{try{return JSON.parse(store.get('diary'))||{}}catch(e){return{}}};
