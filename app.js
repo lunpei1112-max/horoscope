@@ -38,7 +38,7 @@ function basisTable(sky,d){
 }
 const stars=n=>{const k=n>=85?5:n>=73?4:n>=60?3:n>=48?2:1;return '★'.repeat(k)+'<i>'+'★'.repeat(5-k)+'</i>'};
 const level=n=>n>=85?'很順':n>=73?'順':n>=60?'不錯':n>=48?'普通':'保守些';
-const TERMS=`<details class="card"><summary>看不懂的詞？白話說明</summary><dl class="terms">${[['分數','30～98。85 以上很順、73 以上順、60 以上不錯、48 以上普通，再低就保守些。'],['宮位','把生活分成 12 個領域，例如第 2 宮管金錢、第 7 宮管伴侶。'],['相位','兩顆星之間的角度。'],['合相','兩星靠在一起，力量放大。'],['六分相／三分相','相隔 60°／120°，傳統視為順利。'],['四分相／對分相','相隔 90°／180°，傳統視為有壓力、需要調整。'],['逆行','從地球看行星像在倒退，傳統建議多檢查、先整理。'],['月相','新月到滿月再到殘月的週期。'],['好時段','本 App 自訂：月亮與其他行星成順相位的前後 2 小時。'],['貴人星座','本 App 自訂：當天分數高、又和你成順相位的星座。']].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></details>`;
+const TERMS=`<details class="card"><summary>看不懂的詞？白話說明</summary><dl class="terms">${[['分數','30～98。85 以上很順、73 以上順、60 以上不錯、48 以上普通，再低就保守些。'],['宮位','把生活分成 12 個領域，例如第 2 宮管金錢、第 7 宮管伴侶。'],['相位','兩顆星之間的角度。'],['合相','兩星靠在一起，力量放大。'],['六分相／三分相','相隔 60°／120°，傳統視為順利。'],['四分相／對分相','相隔 90°／180°，傳統視為有壓力、需要調整。'],['逆行','從地球看行星像在倒退，傳統建議多檢查、先整理。'],['月相','新月到滿月再到殘月的週期。'],['好時段','本 App 自訂：月亮與其他行星成順相位的前後 2 小時。'],['貴人星座','本 App 自訂：當天分數高、又和你成順相位的星座。']].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><p class="sub">12 宮位、行星與星座的完整說明在「小學堂」分頁。</p></details>`;
 function phaseName(p){return ['新月','眉月','上弦月','盈凸月','滿月','虧凸月','下弦月','殘月'][Math.floor((p+22.5)/45)%8]}
 function phaseTip(p){return p<45||p>=337?'適合立新目標，先從小步開始。':p<135?'能量漸增，遇到卡關要做調整。':p<225?'事情見分曉、情緒放大，先看清再回應。':'適合收成、分享與清理，不宜貪多。'}
 function hash(str){let h=2166136261;for(const c of str){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
@@ -178,8 +178,8 @@ function render(){
   const x=SIGNS[sign];
   document.querySelectorAll('#signs button').forEach((b,i)=>b.classList.toggle('on',i===sign));
   $('#title').innerHTML=`${x[1]} ${x[0]} <small>${x[2]}・${x[3]}象・${x[4]}・守護星 ${x[5]}</small>`;
-  const noSign=['natal','set'].includes(tab), mine=store.get('mine');
-  $('#datebar').hidden=['match','set'].includes(tab);
+  const noSign=['natal','set','learn'].includes(tab), mine=store.get('mine');
+  $('#datebar').hidden=['match','set','learn'].includes(tab);
   $('#date').value=date;
   document.body.dataset.el={火:'fire',土:'earth',風:'air',水:'water'}[x[3]];
   $('#title').hidden=noSign; $('#signs').hidden=noSign||(!!mine&&!showSigns);
@@ -187,7 +187,7 @@ function render(){
   $('#share').hidden=!['day','week'].includes(tab);
   $('#prev').setAttribute('aria-label','往前');$('#next').setAttribute('aria-label','往後');
   document.querySelectorAll('nav button,#gear').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
-  const views={day:dayView,week:weekView,long:longView,events:eventsView,match:matchView,natal:natalView,diary:diaryView,set:settingsView};
+  const views={day:dayView,week:weekView,long:longView,events:eventsView,match:matchView,natal:natalView,diary:diaryView,learn:learnView,set:settingsView};
   $('#view').innerHTML=views[tab]();
   if(tab==='natal')bindRise();
   bindExtra();

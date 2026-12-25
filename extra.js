@@ -137,6 +137,11 @@ function natalView(){
   <section class="card"><h3>你的星盤</h3>${wheel(chart)}<p class="sub">外圈星座、內圈數字是宮位；綠線為和諧相位，紅線為緊張相位。</p>
   <table><tr><th>行星</th><th>星座度數</th><th>宮</th></tr>${Astro.BODIES.map(p=>`<tr><td>${GLYPH[p]}\uFE0E ${PNAME[p]}</td><td>${sn(chart.sky[p].sign)} ${Math.floor(chart.sky[p].deg)}°</td><td>${houseOf(chart.sky[p].sign,chart.r.rise)}</td></tr>`).join('')}</table></section>`+natalOuter(chart)+riseView();
 }
+/* ---- 星座小學堂 ---- */
+function learnView(){
+  return `<section class="card hero"><h2>星座小學堂</h2><p>看懂三件事：<b>行星</b>是哪種力量、<b>星座</b>是什麼風格、<b>宮位</b>是生活哪一塊。</p><p class="sub">例：金星（感情）在天蠍座（專注深入），落在第 1 宮（自我）。點下面的標題展開。</p></section>`
+  +LEARN.map(([t,intro,list])=>`<details class="card learn"><summary>${t}</summary><p class="sub">${intro}</p><dl class="terms">${list.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></details>`).join('');
+}
 /* ---- 日記 ---- */
 const readDiary=()=>{try{return JSON.parse(store.get('diary'))||{}}catch(e){return{}}};
 const star5=n=>n>=85?5:n>=73?4:n>=60?3:n>=48?2:1;

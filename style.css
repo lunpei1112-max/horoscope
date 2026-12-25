@@ -105,3 +105,7 @@ nav button:nth-child(1){--c:#8b3cf7}nav button:nth-child(2){--c:#d6246e}nav butt
 .lv{margin:0 0 4px;font-weight:700}
 .terms dt{font-weight:700;margin-top:8px}
 .terms dd{margin:2px 0 0}
+
+nav button:nth-child(8){--c:#8a5a00}
+.learn summary{font-weight:700;font-size:1.05rem}
+.learn dd{line-height:1.7}
