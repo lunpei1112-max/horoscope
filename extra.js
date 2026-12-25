@@ -138,8 +138,13 @@ function natalView(){
   <table><tr><th>行星</th><th>星座度數</th><th>宮</th></tr>${Astro.BODIES.map(p=>`<tr><td>${GLYPH[p]}\uFE0E ${PNAME[p]}</td><td>${sn(chart.sky[p].sign)} ${Math.floor(chart.sky[p].deg)}°</td><td>${houseOf(chart.sky[p].sign,chart.r.rise)}</td></tr>`).join('')}</table></section>`+natalOuter(chart)+riseView();
 }
 /* ---- 星座小學堂 ---- */
+const HELP=`<ol class="help"><li>點上方的圖示選你的星座。</li><li>「每日」看今日三重點；也有每週、月／年。</li><li>看不懂的詞，到「小學堂」查。</li><li>「個人星盤」需要出生資料，可以不填；預設不會儲存。</li><li>加到手機主畫面：iPhone 用 Safari 按「分享」→「加入主畫面」；Android 用 Chrome 按「⋮」→「加到主畫面」或「安裝應用程式」。</li></ol>`;
+/* 第一次開啟才顯示，按「知道了」後不再出現 */
+let helpDone=!!store.get('seenHelp');
+const firstHelp=()=>helpDone?'':`<section class="card" id="firsthelp"><h3>第一次使用？</h3>${HELP}<button id="helpok">知道了</button></section>`;
 function learnView(){
   return `<section class="card hero"><h2>星座小學堂</h2><p>看懂三件事：<b>行星</b>是哪種力量、<b>星座</b>是什麼風格、<b>宮位</b>是生活哪一塊。</p><p class="sub">例：金星（感情）在天蠍座（專注深入），落在第 1 宮（自我）。點下面的標題展開。</p></section>`
+  +`<details class="card learn" open><summary>怎麼使用這個 App</summary>${HELP}</details>`
   +LEARN.map(([t,intro,list])=>`<details class="card learn"><summary>${t}</summary><p class="sub">${intro}</p><dl class="terms">${list.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></details>`).join('');
 }
 /* ---- 日記 ---- */

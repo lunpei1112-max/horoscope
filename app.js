@@ -188,7 +188,8 @@ function render(){
   $('#prev').setAttribute('aria-label','往前');$('#next').setAttribute('aria-label','往後');
   document.querySelectorAll('nav button,#gear').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   const views={day:dayView,week:weekView,long:longView,events:eventsView,match:matchView,natal:natalView,diary:diaryView,learn:learnView,set:settingsView};
-  $('#view').innerHTML=views[tab]();
+  $('#view').innerHTML=(tab==='day'?firstHelp():'')+views[tab]();
+  if($('#helpok'))$('#helpok').onclick=()=>{helpDone=true;store.set('seenHelp','1');render()};
   if(tab==='natal')bindRise();
   bindExtra();
   if(tab==='match')$('#other').onchange=e=>{other=+e.target.value;store.set('other',other);render()};
