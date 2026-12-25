@@ -213,4 +213,4 @@ let lastToday=today();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==lastToday){if(date===lastToday)date=today();lastToday=today();render()}});
 applyPrefs();
 render();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
