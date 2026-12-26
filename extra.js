@@ -153,9 +153,22 @@ const houseCard=()=>`<details class="card learn" open><summary>我的 12 宮對�
   <label>我的星座 <select id="hsign">${SIGNS.map((x,i)=>`<option value="${i}" ${i===sign?'selected':''}>${x[0]}</option>`).join('')}</select></label>
   <table class="htable"><thead><tr><th>宮</th><th>星座</th><th>生活領域</th><th>現在有</th></tr></thead><tbody id="hrows">${houseRows(sign)}</tbody></table>
   <p class="sub">黃底是月亮目前所在的宮。「第 1 宮像牡羊、第 3 宮像雙子」這類說法是指性質相近，和你的個人宮位配置是兩回事。</p></details>`;
+/* 12 星座深入介紹：配對依相隔幾座自動整理 */
+function pairRows(i){
+  return [[[4,8],'三分相','默契較自然'],[[2,10],'六分相','合作互補'],[[3,9],'四分相','需多協調'],[[6],'對分相','吸引又拉扯'],[[0],'合相','懂彼此，也放大缺點'],[[1,5,7,11],'不成相位','差異大，要多解釋']]
+    .map(([ds,n,t])=>`<tr><td>${ds.map(d=>sn((i+d)%12).replace('座','')).join('、')}</td><td>${n}</td><td>${t}</td></tr>`).join('');
+}
+function signBody(i){
+  const x=SIGNS[i], d=DEEP[i], [from,to]=x[2].split('–');
+  const part=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`;
+  return `<p class="sub">${x[2]}・${x[3]}象・${x[4]}｜守護星 ${x[5]}</p><dl class="terms">${[['一句話',d.one],['個性',d.self],['感情',d.love],['工作',d.work],['金錢',d.money],['學習',d.study],['溝通',d.talk],['壓力與充電',d.rest],['優勢／盲點',d.pro],['相處小撇步',d.tip]].map(([k,v])=>part(k,v)).join('')}</dl>
+  <h4>配對原理</h4><table class="htable"><tr><th>對象</th><th>關係</th><th>相處感覺</th></tr>${pairRows(i)}</table>
+  <dl class="terms">${part('神話由來',d.myth)}${part('身體部位（傳統）',d.body+'。僅為文化知識，不是醫學判斷。')}${part('交界提醒',`出生日接近 ${from} 或 ${to}，請到「個人星盤」用出生時間比對。`)}</dl>`;
+}
+const deepCard=()=>`<details class="card learn" id="deep"><summary>12 星座深入介紹</summary><p class="sub">點星座名稱展開。內容屬占星傳統，同星座的人差異很大。</p>${SIGNS.map((x,i)=>`<details class="sg"><summary>${x[1]}\uFE0E ${x[0]}</summary>${signBody(i)}</details>`).join('')}</details>`;
 function learnView(){
   return `<section class="card hero"><h2>星座小學堂</h2><p>看懂三件事：<b>行星</b>是哪種力量、<b>星座</b>是什麼風格、<b>宮位</b>是生活哪一塊。</p><p class="sub">例：金星（感情）在天蠍座（專注深入），落在第 1 宮（自我）。點下面的標題展開。</p></section>`
-  +`<details class="card learn" open><summary>怎麼使用這個 App</summary>${HELP}</details>`+houseCard()
+  +`<details class="card learn" open><summary>怎麼使用這個 App</summary>${HELP}</details>`+houseCard()+deepCard()
   +LEARN.map(([t,intro,list])=>`<details class="card learn"><summary>${t}</summary><p class="sub">${intro}</p><dl class="terms">${list.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></details>`).join('');
 }
 /* ---- 日記 ---- */
