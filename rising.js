@@ -55,8 +55,9 @@ function riseView(){
   <label>出生地<select name="city" required><option value="" ${b.city?'':'selected'}>請選擇</option>${[...Object.keys(CITIES),'其他'].map(c=>`<option ${c===b.city?'selected':''}>${c}</option>`).join('')}</select></label>
   <div id="custom" ${b.city==='其他'?'':'hidden'}><label>緯度（北正南負）<input type="number" name="lat" step="0.01" min="-66" max="66" value="${b.lat}"></label><label>經度（東正西負）<input type="number" name="lon" step="0.01" min="-180" max="180" value="${b.lon}"></label><label>當時的 UTC 時差（含日光節約）<input type="number" name="tz" step="0.25" min="-12" max="14" value="${b.tz}"></label></div>
   <label class="keep"><input type="checkbox" name="keep" ${b.keep?'checked':''}> 記住出生資料（存在這支裝置）</label>
+  <p class="sub" id="keepnote" role="status">${b.keep?'已記住在這支裝置。':''}</p>
   <button type="submit">計算</button> <button type="button" id="clear">清除資料</button>
-  <p class="sub">資料不會上傳。不勾「記住」就不儲存，關閉或重新整理 App 後消失。不知道出生時間就無法算出上升星座（約每 2 小時換一座）。</p></form>${out}`;
+  <p class="sub">資料不會上傳。不勾「記住」就不儲存，關閉或重新整理 App 後消失。無痕視窗關閉後一定清除；iPhone 主畫面圖示和 Safari 的資料分開存放。不知道出生時間就無法算出上升星座（約每 2 小時換一座）。</p></form>${out}`;
 }
 function bindRise(){
   const f=$('#birth');
@@ -64,7 +65,11 @@ function bindRise(){
   f.onsubmit=e=>{e.preventDefault();const {y,m,d,...rest}=Object.fromEntries(new FormData(f));
     birth={...rest,date:`${y}-${pad(m)}-${pad(d)}`};birth.keep?store.set('birth',JSON.stringify(birth)):store.del('birth');render()};
   f.y.onchange=f.m.onchange=()=>{const max=ymdDays(+f.y.value,+f.m.value),cur=+f.d.value;f.d.innerHTML=opts(range(1,max),'日',cur>max?0:cur)};
-  f.keep.onchange=()=>{if(!f.keep.checked){store.del('birth');if(birth)delete birth.keep}};
+  const note=t=>$('#keepnote').textContent=t;
+  f.keep.onchange=()=>{if(!f.keep.checked){store.del('birth');if(birth)delete birth.keep;note('已取消記住，裝置上的出生資料已刪除。');return}
+    /* 勾選當下就儲存，不必再按「計算」 */
+    if(!f.checkValidity()){note('資料填完整後按「計算」就會記住。');return}
+    f.requestSubmit();$('#keepnote').textContent='已記住在這支裝置。'};
   $('#clear').onclick=()=>{birth=null;store.del('birth');render()};
   document.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{sign=+b.dataset.use;store.set('sign',sign);tab='day';showSigns=true;render();scrollTo(0,0)});
 }

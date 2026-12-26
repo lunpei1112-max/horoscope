@@ -16,12 +16,12 @@ function skyEvents(start,n){
     for(const [deg,name] of [[0,'新月'],[180,'滿月']]){
       if((deg-a.phase+360)%360<(b.phase-a.phase+360)%360){
         const x=phaseMoment(t,t+86400e3,deg), ec=eclipseAt(x,deg), sg=Astro.sky(new Date(x)).Moon.sign;
-        out.push({ds,type:ec?'食':'月相',title:`${ec?ec+'・':''}${name} ${hm(x)}（${sn(sg)}）`,sign:sg});
+        out.push({ds,type:ec?'食':'月相',title:`${ec?ec+'・':''}${name} ${hm(x)}（${sn(sg)}）`,sign:sg,info:MOONEV[ec?(deg===0?'日食':'月食'):name]});
       }
     }
     for(const p of ['Sun','Mercury','Venus','Mars','Jupiter','Saturn']){
-      if(a[p].sign!==b[p].sign)out.push({ds,type:'換座',title:`${PNAME[p]}進入${sn(b[p].sign)}`,sign:b[p].sign});
-      if(a[p].retro!==b[p].retro)out.push({ds,type:'逆行',title:`${PNAME[p]}${b[p].retro?'開始逆行':'恢復順行'}`,sign:b[p].sign});
+      if(a[p].sign!==b[p].sign)out.push({ds,type:'換座',title:`${PNAME[p]}進入${sn(b[p].sign)}`,sign:b[p].sign,info:INGRESS[p]});
+      if(a[p].retro!==b[p].retro)out.push({ds,type:'逆行',title:`${PNAME[p]}${b[p].retro?'開始逆行':'恢復順行'}`,sign:b[p].sign,info:b[p].retro?[`${PNAME[p]}逆行：${RETRO[p][0]}`,RETRO[p][1]]:[`${PNAME[p]}${DIRECT}`,'']});
     }
     a=b;
   }
@@ -33,9 +33,10 @@ function eventsView(){
   const list=all.filter(e=>evFilter==='全部'||e.type===evFilter), from=date.slice(0,7);
   let month='', html='';
   for(const e of list){const m=e.ds.slice(0,7);if(m!==month){month=m;html+=`<h3 class="mon" ${m===from?'id="nowmon"':''}>${+m.slice(5)} 月</h3>`}
-    html+=`<div class="ev${e.ds<today()?' past':''}"><b>${md(e.ds)} ${wd(e.ds)}</b><span>${e.title}<small class="sub">　你的第${houseOf(e.sign,sign)}宮</small></span></div>`}
-  return `<section class="card"><h2>${y} 年重要天象</h2><div class="chips">${['全部','逆行','食','月相','換座'].map(f=>`<button data-f="${f}" class="${f===evFilter?'on':''}">${f==='食'?'日月食':f}</button>`).join('')}</div>${html}
-  <p class="sub">時間為台灣時間。日月食由月亮黃緯推估，代表全球某處可能看得到，不代表台灣可見。</p></section>`;
+    const h=houseOf(e.sign,sign), [what,care]=e.info;
+    html+=`<details class="evx${e.ds<today()?' past':''}"><summary><b>${md(e.ds)} ${wd(e.ds)}</b>　${e.title}<small class="sub">　你的第${h}宮</small></summary><p>${what}</p><p><b>對${sn(sign)}：</b>影響第${h}宮「${HOUSE[h-1]}」。</p><p><b>注意：</b>${care?care+' ':''}${HOUSECARE[h-1]}</p></details>`}
+  return `<section class="card"><h2>${y} 年重要天象</h2><div class="chips">${['全部','逆行','食','月相','換座'].map(f=>`<button data-f="${f}" class="${f===evFilter?'on':''}">${f==='食'?'日月食':f}</button>`).join('')}</div><p class="sub">點任一項看白話說明與注意事項。「第幾宮」依上方所選星座計算。</p>${html}
+  <p class="sub">說明屬占星傳統，沒有科學根據。時間為台灣時間。日月食由月亮黃緯推估，代表全球某處可能看得到，不代表台灣可見。</p></section>`;
 }
 /* ---- 月／年 ---- */
 let span='month';
