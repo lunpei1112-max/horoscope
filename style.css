@@ -117,3 +117,8 @@ nav button:nth-child(8){--c:#8a5a00}
 .evx summary{cursor:pointer;line-height:1.6}
 .evx p{margin:6px 0;line-height:1.7}
 .evx.past summary{opacity:.6}
+
+.htable{width:100%;border-collapse:collapse;margin-top:8px;font-size:.92rem}
+.htable th,.htable td{padding:6px 4px;border-bottom:1px solid rgba(0,0,0,.12);text-align:left;vertical-align:top}
+.htable tr.moon td{background:#ffe27a;font-weight:700}
+#hsign{min-height:40px;margin-left:6px}

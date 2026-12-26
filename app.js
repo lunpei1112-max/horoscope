@@ -189,6 +189,7 @@ function render(){
   document.querySelectorAll('nav button,#gear').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   const views={day:dayView,week:weekView,long:longView,events:eventsView,match:matchView,natal:natalView,diary:diaryView,learn:learnView,set:settingsView};
   $('#view').innerHTML=(tab==='day'?firstHelp():'')+views[tab]();
+  if($('#hsign'))$('#hsign').onchange=e=>{sign=+e.target.value;store.set('sign',sign);$('#hrows').innerHTML=houseRows(sign)};
   if($('#helpok'))$('#helpok').onclick=()=>{helpDone=true;store.set('seenHelp','1');render()};
   if(tab==='natal')bindRise();
   bindExtra();

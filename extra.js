@@ -143,9 +143,19 @@ const HELP=`<ol class="help"><li>點上方的圖示選你的星座。</li><li>�
 /* 第一次開啟才顯示，按「知道了」後不再出現 */
 let helpDone=!!store.get('seenHelp');
 const firstHelp=()=>helpDone?'':`<section class="card" id="firsthelp"><h3>第一次使用？</h3>${HELP}<button id="helpok">知道了</button></section>`;
+/* 12 宮對照表：第 1 宮＝所選星座，依序往後數；附現在的行星位置 */
+function houseRows(s){
+  const sky=Astro.sky(new Date()), names={Sun:'太陽',Moon:'月亮',Mercury:'水星',Venus:'金星',Mars:'火星',Jupiter:'木星',Saturn:'土星'};
+  return HOUSE.map((h,i)=>{const z=(s+i)%12, here=Object.keys(names).filter(p=>sky[p].sign===z).map(p=>names[p]);
+    return `<tr${here.includes('月亮')?' class="moon"':''}><td>${i+1}</td><td>${sn(z)}</td><td>${h}</td><td>${here.join('、')}</td></tr>`}).join('');
+}
+const houseCard=()=>`<details class="card learn" open><summary>我的 12 宮對照表</summary><p class="sub">你的星座是第 1 宮，往後依序數。查法：看行星在哪個星座，就找那一列的宮位。</p>
+  <label>我的星座 <select id="hsign">${SIGNS.map((x,i)=>`<option value="${i}" ${i===sign?'selected':''}>${x[0]}</option>`).join('')}</select></label>
+  <table class="htable"><thead><tr><th>宮</th><th>星座</th><th>生活領域</th><th>現在有</th></tr></thead><tbody id="hrows">${houseRows(sign)}</tbody></table>
+  <p class="sub">黃底是月亮目前所在的宮。「第 1 宮像牡羊、第 3 宮像雙子」這類說法是指性質相近，和你的個人宮位配置是兩回事。</p></details>`;
 function learnView(){
   return `<section class="card hero"><h2>星座小學堂</h2><p>看懂三件事：<b>行星</b>是哪種力量、<b>星座</b>是什麼風格、<b>宮位</b>是生活哪一塊。</p><p class="sub">例：金星（感情）在天蠍座（專注深入），落在第 1 宮（自我）。點下面的標題展開。</p></section>`
-  +`<details class="card learn" open><summary>怎麼使用這個 App</summary>${HELP}</details>`
+  +`<details class="card learn" open><summary>怎麼使用這個 App</summary>${HELP}</details>`+houseCard()
   +LEARN.map(([t,intro,list])=>`<details class="card learn"><summary>${t}</summary><p class="sub">${intro}</p><dl class="terms">${list.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></details>`).join('');
 }
 /* ---- 日記 ---- */
