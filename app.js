@@ -220,7 +220,7 @@ render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* 更新提示：版本只記在使用者自己的裝置，不上傳任何資料 */
 (function(){
-var CUR="v1.16",NOTES=["星座對照表加上 12 句形象記法","個人星盤說明行運分數與每日分數的差別"],KEY="horo-seen";
+var CUR="v1.17",NOTES=["出生時間可選：幾點幾分、只知道時辰、不確定","可標示時間來源；不確定的部分不推算"],KEY="horo-seen";
 function box(title,lines,label,fn){
   var old=document.getElementById('upd-box');if(old)old.remove();
   var d=document.createElement('div');d.id='upd-box';d.setAttribute('role','status');

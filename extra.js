@@ -131,6 +131,7 @@ function wheel(chart){
 }
 function natalView(){
   if(!birth)return `<p class="warn">輸入出生資料後，可看流年宮、星盤圖與個人行運。</p>`+riseView();
+  if(precOf(birth)!=='exact')return riseView();
   const chart=natalChart(), sky=skyOf(date), tr=transits(chart,sky);
   const sc=Math.max(30,Math.min(98,Math.round(63+tr.reduce((t,x)=>t+x.v*x.w*(x.t==='Moon'?3:6),0))));
   const tone=v=>v>0?'順勢，可主動運用。':v<0?'有張力，放慢並多確認。':'能量集中，留意它帶出的主題。';
