@@ -27,15 +27,17 @@ function skyEvents(start,n){
   }
   return evCache[key]=out;
 }
-let evFilter='全部';
+let evFilter='全部', evPast=false;
 function eventsView(){
-  const y=date.slice(0,4), all=skyEvents(y+'-01-01',y%4?365:366);
-  const list=all.filter(e=>evFilter==='全部'||e.type===evFilter), from=date.slice(0,7);
+  const y=date.slice(0,4), cur=y===today().slice(0,4), roll=cur&&!evPast;
+  const all=roll?skyEvents(today(),365):skyEvents(y+'-01-01',y%4?365:366);
+  const list=all.filter(e=>evFilter==='全部'||e.type===evFilter);
+  const past=cur?`<div class="chips"><button data-past>${evPast?'回到今天以後':'查看今年整年（含已過）'}</button></div>`:'';
   let month='', html='';
-  for(const e of list){const m=e.ds.slice(0,7);if(m!==month){month=m;html+=`<h3 class="mon" ${m===from?'id="nowmon"':''}>${+m.slice(5)} 月</h3>`}
+  for(const e of list){const m=e.ds.slice(0,7);if(m!==month){month=m;html+=`<h3 class="mon" >${roll?m.slice(0,4)+' 年 ':''}${+m.slice(5)} 月</h3>`}
     const h=houseOf(e.sign,sign), [what,care]=e.info;
     html+=`<details class="evx${e.ds<today()?' past':''}"><summary><b>${md(e.ds)} ${wd(e.ds)}</b>　${e.title}<small class="sub">　你的第${h}宮</small></summary><p>${what}</p><p><b>對${sn(sign)}：</b>影響第${h}宮「${HOUSE[h-1]}」。</p><p><b>注意：</b>${care?care+' ':''}${HOUSECARE[h-1]}</p></details>`}
-  return `<section class="card"><h2>${y} 年重要天象</h2><div class="chips">${['全部','逆行','食','月相','換座'].map(f=>`<button data-f="${f}" class="${f===evFilter?'on':''}">${f==='食'?'日月食':f}</button>`).join('')}</div><p class="sub">點任一項看白話說明與注意事項。「第幾宮」依上方所選星座計算。</p>${html}
+  return `<section class="card"><h2>${roll?'未來一年':y+' 年'}重要天象</h2><div class="chips">${['全部','逆行','食','月相','換座'].map(f=>`<button data-f="${f}" class="${f===evFilter?'on':''}">${f==='食'?'日月食':f}</button>`).join('')}</div><p class="sub">點任一項看白話說明與注意事項。「第幾宮」依上方所選星座計算。</p>${past}${html||'<p>這段期間沒有符合的天象。</p>'}
   <p class="sub">說明屬占星傳統，沒有科學根據。時間為台灣時間。日月食由月亮黃緯推估，代表全球某處可能看得到，不代表台灣可見。</p></section>`;
 }
 /* ---- 月／年 ---- */
@@ -56,17 +58,17 @@ function longView(){
     const blank=new Date(Date.UTC(y,m-1,1)).getUTCDay();
     const cal=[...'日一二三四五六'].map(x=>`<em>${x}</em>`).join('')+'<span></span>'.repeat(blank)+days.map((d,i)=>`<button data-d="${d.ds}" class="t${tierOf(d.all)}">${i+1}<small>${d.all}</small></button>`).join('');
     const sunH=houseOf(skyOf(`${y}-${pad(m)}-15`).Sun.sign,s);
-    return head+`<section class="card hero"><h2>${y} 年 ${m} 月</h2><p>${TREND[tierOf(all)]}本月中旬太陽在你的第${sunH}宮，主題是「${HOUSE[sunH-1]}」：${PL.Sun.t[sunH-1]}</p>${domainBars(days)}</section>
-    <section class="card"><h3>整體分數月曆</h3><div class="cal">${cal}</div><p class="sub">點日期看當天分析。最順：${rank.slice(0,3).map(d=>md(d.ds)).join('、')}；留意：${rank.slice(-3).map(d=>md(d.ds)).join('、')}</p></section>
-    <section class="card"><h3>本月天象</h3>${evList(skyEvents(`${y}-${pad(m)}-01`,n))}</section>${outerCards()}${SOURCES}`;
+    return head+`<section class="card hero"><h2>${y} 年 ${m} 月</h2><p>${TREND[tierOf(all)]}本月中旬太陽在你的第${sunH}宮，主題是「${HOUSE[sunH-1]}」：${PL.Sun.t[sunH-1]}</p>${domainBars(days)}<div class="chips"><button data-jump="sec-cal">看月曆</button><button data-jump="sec-ev">本月天象</button></div></section>
+    <section class="card" id="sec-cal"><h3>整體分數月曆</h3><div class="cal">${cal}</div><p class="sub">點日期看當天分析。最順：${rank.slice(0,3).map(d=>md(d.ds)).join('、')}；留意：${rank.slice(-3).map(d=>md(d.ds)).join('、')}</p></section>
+    <section class="card" id="sec-ev"><h3>本月天象</h3>${evList(skyEvents(`${y}-${pad(m)}-01`,n))}</section>${outerCards()}${SOURCES}`;
   }
   const months=Array.from({length:12},(_,i)=>Array.from({length:daysIn(y,i+1)},(_,d)=>dayScores(`${y}-${pad(i+1)}-${pad(d+1)}`,s)));
   const mv=months.map(x=>avg(x.map(d=>d.all))), best=mv.indexOf(Math.max(...mv)), worst=mv.indexOf(Math.min(...mv));
   const mid=skyOf(`${y}-07-01`);
-  return head+`<section class="card hero"><h2>${y} 年度運勢</h2><p>相對最順的是 ${best+1} 月，最需要放慢的是 ${worst+1} 月。</p>${domainBars(months.flat())}</section>
-  <section class="card"><h3>逐月走勢</h3><div class="trend year">${mv.map((v,i)=>`<button data-m="${i+1}"><b>${v}</b><span style="height:${Math.max(4,(v-40)*2)}px"></span><small>${i+1}月</small></button>`).join('')}</div><p class="sub">長條放大顯示 40 分以上的差距。點月份看詳情。</p></section>
+  return head+`<section class="card hero"><h2>${y} 年度運勢</h2><p>相對最順的是 ${best+1} 月，最需要放慢的是 ${worst+1} 月。</p>${domainBars(months.flat())}<div class="chips"><button data-jump="sec-trend">逐月走勢</button><button data-jump="sec-turn">重要轉折</button></div></section>
+  <section class="card" id="sec-trend"><h3>逐月走勢</h3><div class="trend year">${mv.map((v,i)=>`<button data-m="${i+1}"><b>${v}</b><span style="height:${Math.max(4,(v-40)*2)}px"></span><small>${i+1}月</small></button>`).join('')}</div><p class="sub">長條放大顯示 40 分以上的差距。點月份看詳情。</p></section>
   <section class="card"><h3>年度主軸（年中位置）</h3><ul>${pl(mid,s,'Jupiter')}${pl(mid,s,'Saturn')}</ul></section>
-  <section class="card"><h3>年度重要轉折</h3>${evList(skyEvents(y+'-01-01',y%4?365:366).filter(e=>e.type==='食'||e.type==='逆行'||/木星進入|土星進入/.test(e.title)))}</section>${outerCards()}${SOURCES}`;
+  <section class="card" id="sec-turn"><h3>年度重要轉折</h3>${evList(skyEvents(y+'-01-01',y%4?365:366).filter(e=>e.type==='食'||e.type==='逆行'||/木星進入|土星進入/.test(e.title)))}</section>${outerCards()}${SOURCES}`;
 }
 /* 外行星：目前重點與當年重要日子（台灣中午逐日比對） */
 const outerCache={};
@@ -169,9 +171,10 @@ const deepCard=()=>`<details class="card learn" id="deep"><summary>12 星座深�
 const learnCard=([t,intro,list])=>`<details class="card learn"><summary>${t}</summary><p class="sub">${intro}</p><dl class="terms">${list.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></details>`;
 function learnView(){
   return `<section class="card hero"><h2>星座小學堂</h2><p>口訣：<b>演員、風格、場景</b>，三樣一起看。</p><ul><li><b>行星＝演員</b>：誰在做事</li><li><b>星座＝風格</b>：怎麼做</li><li><b>宮位＝場景</b>：影響生活哪一塊</li></ul><p>例：天蠍座看「火星在牡羊」：火星（行動力）用牡羊的衝勁，站在第 6 宮（工作與健康）。白話：<b>做事有衝勁，但忌急躁、注意身體。</b></p><p class="sub">同一個天象，各星座的場景不同。點下面的標題展開。</p></section>`
-  +`<details class="card learn" open><summary>怎麼使用這個 App</summary>${HELP}</details>`
-  +['行星','12 宮位'].map(k=>learnCard(LEARN.find(x=>x[0].startsWith(k)))).join('')+houseCard()+deepCard()
-  +LEARN.filter(x=>!/^(行星|12 宮位)/.test(x[0])).map(learnCard).join('');
+  +`<details class="card learn"><summary>怎麼使用這個 App</summary>${HELP}</details>`
+  +['行星','12 宮位'].map(k=>learnCard(LEARN.find(x=>x[0].startsWith(k)))).join('')+houseCard()
+  +LEARN.filter(x=>x[0].startsWith('12 星座')).map(learnCard).join('')+deepCard()
+  +LEARN.filter(x=>!/^(行星|12 宮位|12 星座)/.test(x[0])).map(learnCard).join('');
 }
 /* ---- 日記 ---- */
 const readDiary=()=>{try{return JSON.parse(store.get('diary'))||{}}catch(e){return{}}};
@@ -235,6 +238,8 @@ function settingsView(){
 }
 function bindExtra(){
   const on=(q,f)=>document.querySelectorAll('#view '+q).forEach(b=>b.onclick=()=>f(b.dataset,b));
+  on('[data-past]',()=>{evPast=!evPast;render()});
+  on('[data-jump]',d=>{const t=document.getElementById(d.jump);if(t){if(t.tagName==='DETAILS')t.open=true;t.scrollIntoView({behavior:'smooth'})}});
   on('[data-f]',d=>{evFilter=d.f;render()});
   on('[data-span]',d=>{span=d.span;render()});
   on('.cal button',d=>{date=d.d;tab='day';render();scrollTo(0,0)});

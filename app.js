@@ -38,7 +38,7 @@ function basisTable(sky,d){
 }
 const stars=n=>{const k=n>=85?5:n>=73?4:n>=60?3:n>=48?2:1;return '★'.repeat(k)+'<i>'+'★'.repeat(5-k)+'</i>'};
 const level=n=>n>=85?'很順':n>=73?'順':n>=60?'不錯':n>=48?'普通':'保守些';
-const TERMS=`<details class="card"><summary>看不懂的詞？白話說明</summary><dl class="terms">${[['分數','30～98。85 以上很順、73 以上順、60 以上不錯、48 以上普通，再低就保守些。'],['宮位','把生活分成 12 個領域，例如第 2 宮管金錢、第 7 宮管伴侶。'],['相位','兩顆星之間的角度。'],['合相','兩星靠在一起，力量放大。'],['六分相／三分相','相隔 60°／120°，傳統視為順利。'],['四分相／對分相','相隔 90°／180°，傳統視為有壓力、需要調整。'],['逆行','從地球看行星像在倒退，傳統建議多檢查、先整理。'],['月相','新月到滿月再到殘月的週期。'],['好時段','本 App 自訂：月亮與其他行星成順相位的前後 2 小時。'],['貴人星座','本 App 自訂：當天分數高、又和你成順相位的星座。']].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><p class="sub">12 宮位、行星與星座的完整說明在「小學堂」分頁。</p></details>`;
+const TERMS=`<details class="card" id="terms"><summary>看不懂的詞？白話說明</summary><dl class="terms">${[['分數','30～98。85 以上很順、73 以上順、60 以上不錯、48 以上普通，再低就保守些。'],['宮位','把生活分成 12 個領域，例如第 2 宮管金錢、第 7 宮管伴侶。'],['相位','兩顆星之間的角度。'],['合相','兩星靠在一起，力量放大。'],['六分相／三分相','相隔 60°／120°，傳統視為順利。'],['四分相／對分相','相隔 90°／180°，傳統視為有壓力、需要調整。'],['逆行','從地球看行星像在倒退，傳統建議多檢查、先整理。'],['月相','新月到滿月再到殘月的週期。'],['好時段','本 App 自訂：月亮與其他行星成順相位的前後 2 小時。'],['貴人星座','本 App 自訂：當天分數高、又和你成順相位的星座。']].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><p class="sub">12 宮位、行星與星座的完整說明在「小學堂」分頁。</p></details>`;
 function phaseName(p){return ['新月','眉月','上弦月','盈凸月','滿月','虧凸月','下弦月','殘月'][Math.floor((p+22.5)/45)%8]}
 function phaseTip(p){return p<45||p>=337?'適合立新目標，先從小步開始。':p<135?'能量漸增，遇到卡關要做調整。':p<225?'事情見分曉、情緒放大，先看清再回應。':'適合收成、分享與清理，不宜貪多。'}
 function hash(str){let h=2166136261;for(const c of str){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
@@ -79,7 +79,7 @@ function dayView(){
   const times=segs.map((g,i)=>`${hm(g.a)}–${i===segs.length-1?'24:00':hm(g.b)}`);
   const swap=segs.length<2?'':`<p class="warn">月亮 ${hm(segs[1].a)} 從${sn(segs[0].sky.Moon.sign)}進入${sn(segs[1].sky.Moon.sign)}（時間誤差約 10 分鐘），今天分兩段看：</p><div class="segs">${segs.map((g,i)=>`<button data-seg="${i}" class="${i===si?'on':''}">${times[i]}<small>月亮在${sn(g.sky.Moon.sign)}・整體 ${score(g.sky,s,'all')}</small></button>`).join('')}</div>`;
   const [bn,bs]=keys.slice(1).map(([k,n])=>[n,score(sky,s,k)]).sort((x,y)=>y[1]-x[1])[0];
-  return `${swap}<section class="card hero"><p class="remind">${P.remind}</p>
+  return `${swap}<section class="card hero"><p class="remind">${P.remind}</p><div class="chips"><button data-jump="terms">看不懂的詞？</button></div>
   <h3>今日三重點</h3><ol class="top3">
   <li><small>最順的領域</small><b>${bn}　${bs} 分（${level(bs)}）</b></li>
   <li><small class="good">可以做</small><b>${P.dos[0]}</b></li>
@@ -182,8 +182,9 @@ function render(){
   $('#datebar').hidden=['match','set','learn'].includes(tab);
   $('#date').value=date;
   document.body.dataset.el={火:'fire',土:'earth',風:'air',水:'water'}[x[3]];
-  $('#title').hidden=noSign; $('#signs').hidden=noSign||(!!mine&&!showSigns);
-  $('#swap').hidden=noSign||!mine; $('#swap').textContent=showSigns?'收合':'換星座';
+  const chosen=!!mine||store.get('sign')!==null;
+  $('#title').hidden=noSign; $('#signs').hidden=noSign||(chosen&&!showSigns);
+  $('#swap').hidden=noSign||!chosen; $('#swap').textContent=showSigns?'收合':'換星座';
   $('#share').hidden=!['day','week'].includes(tab);
   $('#prev').setAttribute('aria-label','往前');$('#next').setAttribute('aria-label','往後');
   document.querySelectorAll('nav button,#gear').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
@@ -200,7 +201,7 @@ function render(){
 function shift(n){const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);setDate(iso(d))}
 function setDate(v){if(v>='1900-01-01'&&v<='2050-12-31'){date=v}render()}
 $('#signs').innerHTML=SIGNS.map(x=>`<button class="e-${{火:'fire',土:'earth',風:'air',水:'water'}[x[3]]}"><b>${x[1]}\uFE0E</b>${x[0].slice(0,-1)}</button>`).join('');
-document.querySelectorAll('#signs button').forEach((b,i)=>b.onclick=()=>{sign=i;store.set('sign',i);render()});
+document.querySelectorAll('#signs button').forEach((b,i)=>b.onclick=()=>{sign=i;store.set('sign',i);showSigns=false;render()});
 document.querySelectorAll('nav button,#gear').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
 function step(n){
   if(tab==='long'||tab==='events'){const y=+date.slice(0,4),m=+date.slice(5,7)-1;
@@ -213,6 +214,35 @@ $('#today').onclick=()=>setDate(today());
 $('#date').onchange=e=>setDate(e.target.value);
 let lastToday=today();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==lastToday){if(date===lastToday)date=today();lastToday=today();render()}});
+const isNewUser=!['seenHelp','sign','mine','diary','horo-seen'].some(k=>store.get(k)!==null);
 applyPrefs();
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
+/* 更新提示：版本只記在使用者自己的裝置，不上傳任何資料 */
+(function(){
+var CUR="v1.14",NOTES=["天象頁從今天開始顯示，已過的可再展開","月／年運勢加跳轉鈕，「看不懂的詞」一鍵找到","選完星座後自動收合，按「換星座」可再展開"],KEY="horo-seen";
+function box(title,lines,label,fn){
+  var old=document.getElementById('upd-box');if(old)old.remove();
+  var d=document.createElement('div');d.id='upd-box';d.setAttribute('role','status');
+  d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;max-width:520px;margin:auto;max-height:65vh;overflow:auto;background:#fff;color:#1b1b2f;border:2px solid #f0a500;border-radius:14px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.45);font:15px/1.6 system-ui,sans-serif;text-align:left';
+  var h=document.createElement('div');h.textContent=title;h.style.cssText='font-weight:700;margin-bottom:4px';d.appendChild(h);
+  lines.forEach(function(t){var p=document.createElement('div');p.textContent=t;d.appendChild(p)});
+  var b=document.createElement('button');b.type='button';b.textContent=label;
+  b.style.cssText='margin-top:10px;width:100%;padding:10px;border:0;border-radius:10px;background:#1b1b2f;color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer';
+  b.onclick=function(){d.remove();fn()};d.appendChild(b);document.body.appendChild(d);
+}
+function seen(){try{return localStorage.getItem(KEY)}catch(e){return null}}
+if(isNewUser){try{localStorage.setItem(KEY,CUR)}catch(e){}}
+else if(seen()!==CUR)box('🆕 已更新到 '+CUR,NOTES.map(function(t){return '・'+t}),'知道了',function(){try{localStorage.setItem(KEY,CUR)}catch(e){}});
+function num(x){return x.split('.').map(Number)}
+function newer(a,b){a=num(a);b=num(b);for(var i=0;i<Math.max(a.length,b.length);i++){var d=(a[i]||0)-(b[i]||0);if(d)return d>0}return false}
+function check(){
+  if(location.protocol==='file:')return;
+  fetch(location.pathname+'?upd='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+    var m=t.match(/class="ver">v([\d.]+)</);
+    if(m&&newer(m[1],CUR.slice(1)))box('有新版 v'+m[1],['目前開著的是 '+CUR+'，日記與設定會保留。'],'點此更新',function(){location.replace(location.pathname+'?v='+m[1]+location.hash)});
+  }).catch(function(){});
+}
+check();
+document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
+})();
