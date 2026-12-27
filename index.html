@@ -3,13 +3,13 @@
 <title>12星座情報局</title><meta name="theme-color" content="#14142b">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css"></head><body>
-<header><div class="brand">12星座情報局 <small class="ver">v1.18</small></div><h1 id="title"></h1><div class="tools"><button id="swap">換星座</button><button id="share">分享圖卡</button><button id="link">分享網址</button><button id="gear" data-tab="set">設定</button></div></header>
+<header><div class="brand">12星座情報局 <small class="ver">v1.19</small></div><h1 id="title"></h1><div class="tools"><button id="aboutbtn">ⓘ 關於</button><button id="swap">換星座</button><button id="share">分享圖卡</button><button id="link">分享網址</button><button id="gear" data-tab="set">設定</button></div></header>
 <div id="signs"></div>
 <nav><button data-tab="day">每日</button><button data-tab="week">每週</button><button data-tab="long">月／年</button><button data-tab="events">天象</button><button data-tab="natal">個人星盤</button><button data-tab="match">配對</button><button data-tab="diary">日記</button><button data-tab="learn">小學堂</button></nav>
 <div id="datebar"><button id="prev" aria-label="前一天">‹</button><input type="date" id="date" min="1900-01-01" max="2050-12-31"><button id="next" aria-label="後一天">›</button><button id="today">今天</button></div>
 <main id="view"></main>
 <details class="card" id="about"><summary>關於這個 App</summary>
-<p class="sub">版本 v1.18（2026-12-27）</p>
+<p class="sub">版本 v1.19（2026-12-27）</p>
 <p><b>每一分都查得到依據的星座運勢。</b>先計算行星的實際位置，再依占星傳統規則解讀。</p>
 <ul><li><b>天文計算（可驗證）</b><span>採 NASA JPL 近似軌道公式。2026 年抽查 13 個日期，與 JPL Horizons 的黃經誤差皆在 0.08° 以內。另抽查 1940–2040 年間 8 個日期：太陽 0.011°、水星金星火星 0.02°、月亮 0.045°、木星 0.10°、土星 0.16° 以內，星座判定全部一致；天王、海王、冥王星另行比對，在 0.04° 以內。抽查不代表每一時刻。</span></li>
 <li><b>占星傳統（非科學）</b><span>整宮制、整宮相位、宮位與吉凶星的傳統意義。</span></li>
@@ -19,6 +19,13 @@
 <p><b>哪裡看不懂，或想要什麼？</b><br><span class="sub">匿名填寫，約 1 分鐘。請不要填出生資料。會開啟 Google 表單（離開本 App）。</span></p>
 <p><a id="feedback" href="https://docs.google.com/forms/d/e/1FAIpQLSdQn_pcxayrWv4mZz-5zLJe06vDn_pn0rWv1vNVruN--92MQg/viewform" target="_blank" rel="noopener noreferrer">意見回饋 ↗</a></p>
 <p><a href="https://github.com/lunpei1112-max/horoscope" target="_blank" rel="noopener">完整說明與原始碼</a></p></details>
+<dialog id="intro" aria-labelledby="intro-h">
+<h2 id="intro-h">歡迎使用 12星座情報局</h2>
+<h3>作者的話</h3><p>這個App並非一時興起隨便寫寫：每一分都查得到依據。占星沒有科學根據，拿來自我反思就好。哪裡看不懂，請填寫<a id="intro-fb" target="_blank" rel="noopener noreferrer">匿名問卷</a>反饋給我，謝謝^^。</p>
+<h3>三步上手</h3><ol><li>在上方選您的星座</li><li>看「每日」運勢，展開可查分數依據</li><li>想看個人運勢，到「個人星盤」填生日；時間不確定也可以</li></ol>
+<h3>您的資料</h3><p>免帳號。出生資料與日記不會上傳。</p>
+<button id="intro-ok" autofocus>開始使用</button>
+<p class="more"><a id="intro-more" href="#about">看完整說明</a></p></dialog>
 <footer>星座運勢沒有科學根據，僅供娛樂與自我反思。投資、健康、感情等重要決定請依實際情況判斷。</footer>
 <script src="astro.js"></script><script src="content.js"></script><script src="weekly.js"></script><script src="rising.js"></script><script src="extra.js"></script><script src="app.js"></script>
 </body></html>

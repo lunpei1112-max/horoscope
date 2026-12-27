@@ -220,7 +220,7 @@ render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* 更新提示：版本只記在使用者自己的裝置，不上傳任何資料 */
 (function(){
-var CUR="v1.18",NOTES=["「關於」加上匿名意見回饋表單，歡迎告訴我們哪裡看不懂"],KEY="horo-seen";
+var CUR="v1.19",NOTES=["新增歡迎頁：作者的話與三步上手","標題列的「ⓘ 關於」可隨時再看"],KEY="horo-seen";
 function box(title,lines,label,fn){
   var old=document.getElementById('upd-box');if(old)old.remove();
   var d=document.createElement('div');d.id='upd-box';d.setAttribute('role','status');
@@ -248,3 +248,15 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)chec
 })();
 /* v1.18 意見回饋：把目前版本號帶進表單，不帶任何個人資料 */
 $('#feedback').href+='?usp=pp_url&entry.1541192796='+encodeURIComponent($('.ver').textContent);
+/* v1.19 歡迎頁：第一次打開顯示一次，之後由「ⓘ 關於」開啟 */
+(function(){
+  var d=$('#intro'),K='horo-intro';if(!d.showModal)return;
+  $('#intro-fb').href=$('#feedback').href;
+  function mark(){try{localStorage.setItem(K,'1')}catch(e){}}
+  d.addEventListener('close',mark);d.addEventListener('cancel',mark);
+  $('#aboutbtn').onclick=function(){d.showModal();d.scrollTop=0};
+  $('#intro-ok').onclick=function(){mark();d.close()};
+  $('#intro-more').onclick=function(e){e.preventDefault();mark();d.close();var a=$('#about');a.open=true;a.scrollIntoView({behavior:'smooth'})};
+  var s=null;try{s=localStorage.getItem(K)}catch(e){}
+  if(!s)d.showModal();
+})();
