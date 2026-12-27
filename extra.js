@@ -136,7 +136,7 @@ function natalView(){
   const tone=v=>v>0?'順勢，可主動運用。':v<0?'有張力，放慢並多確認。':'能量集中，留意它帶出的主題。';
   return `<section class="card hero"><h3>${md(date)} 個人行運<span class="stars">${stars(sc)}</span><em>${sc}</em></h3>
   ${tr.length?`<ul>${tr.map(x=>`<li><b class="${x.v>0?'good':x.v<0?'bad':''}">行運${PNAME[x.t]} ${x.name} 本命${npName(x.n)}</b><span>${TTHEME[x.t]}碰上你的${NTHEME[x.n]}：${tone(x.v)}<small class="sub">（差 ${x.o.toFixed(1)}°）</small></span></li>`).join('')}</ul>`:'<p>今天沒有明顯的行運相位，照平常步調即可。</p>'}
-  <p class="sub">取當天台灣中午，比對出生時 7 顆行星與上升點；行運分數不含天王、海王、冥王星。分數＝63＋各相位（越精準影響越大），為本 App 自訂。</p></section>
+  <p class="sub">取當天台灣中午，比對出生時 7 顆行星與上升點；行運分數不含天王、海王、冥王星。分數＝63＋各相位（越精準影響越大），為本 App 自訂。<br><b>這是「個人行運分數」（基準 63），和「每日」分數（基準 56）是兩套算法，不能直接相比。</b></p></section>
   ${profectionCard(birth,chart.r.rise)}
   <section class="card"><h3>你的星盤</h3>${wheel(chart)}<p class="sub">外圈星座、內圈數字是宮位；綠線為和諧相位，紅線為緊張相位。</p>
   <table><tr><th>行星</th><th>星座度數</th><th>宮</th></tr>${Astro.BODIES.map(p=>`<tr><td>${GLYPH[p]}\uFE0E ${PNAME[p]}</td><td>${sn(chart.sky[p].sign)} ${Math.floor(chart.sky[p].deg)}°</td><td>${houseOf(chart.sky[p].sign,chart.r.rise)}</td></tr>`).join('')}</table></section>`+natalOuter(chart)+riseView();

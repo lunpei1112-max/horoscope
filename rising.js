@@ -65,6 +65,7 @@ function riseView(){
 const LORD=['Mars','Venus','Mercury','Moon','Sun','Mercury','Venus','Mars','Jupiter','Saturn','Saturn','Jupiter']; // 傳統守護星
 const PACT={Sun:'目標與存在感',Moon:'情緒與需要',Mercury:'想法與溝通',Venus:'人緣與喜好',Mars:'行動與衝勁',Jupiter:'機會與擴張',Saturn:'責任與考驗'};
 const STYLE=['直接、說做就做','穩紮穩打、重實際','靈活多問、邊聊邊學','體貼、顧感受','熱情、自信大方','細心、講步驟','講公平、重合作','深入專注、不輕易說破','樂觀開闊、看得遠','自律、有計畫','獨立、照自己的想法','柔軟、順著直覺'];
+const MNEMO=['低頭猛衝，說做就做','大牛慢走，步步踏實','眼快嘴快，邊聊邊學','硬殼在外，軟心在內','王者登場，熱情大方','拿起清單，逐項打勾','兩邊秤過，公平決定','靜靜潛伏，不露底牌','拉弓望遠，樂觀闖蕩','山羊爬坡，一階一階','倒水分享，另闢新路','順水悠游，跟著感覺']; // 星座形象記法（前四後四）
 /* [今年主題, 提醒, 亮不亮相, 生活例子] */
 const YEAR=[
 ['重新認識自己，適合換個做法、重新出發。','別什麼都只靠自己硬扛。','台前','換髮型、開始晨走，別人看得出你不一樣。'],
@@ -114,7 +115,7 @@ function profectionCard(b,rise){
   <h3>換你推推看</h3><p>${PNAME[q]}在${sn(qs.sign)}、第 ${qh+1} 宮，會是什麼情況？</p>
   <details class="why"><summary>點開看參考答案</summary>${actorTable(q,qs.sign,qh)}<p>${combine(q,qs.sign,qh,qs.retro)}</p><p class="sub">口訣：演員決定做什麼，風格決定怎麼做，場景決定在哪做。</p></details>
   <details class="why"><summary>行星對照表（演員）</summary><table class="htable"><tr><th>行星</th><th>帶來什麼</th></tr>${Astro.BODIES.map(k=>`<tr><td>${PNAME[k]}</td><td>${PACT[k]}</td></tr>`).join('')}</table></details>
-  <details class="why"><summary>星座對照表（風格）</summary><table class="htable"><tr><th>星座</th><th>怎麼做</th></tr>${STYLE.map((t,i)=>`<tr><td>${sn(i)}</td><td>${t}</td></tr>`).join('')}</table></details>
+  <details class="why"><summary>星座對照表（風格）</summary><table class="htable"><tr><th>星座</th><th>怎麼做與形象記法</th></tr>${STYLE.map((t,i)=>`<tr><td>${sn(i)}</td><td>${t}<small class="sub"><br>${MNEMO[i]}</small></td></tr>`).join('')}</table></details>
   <details class="why"><summary>宮位對照表（場景）</summary><table class="htable"><tr><th>宮</th><th>主題與生活例子</th><th>亮不亮相</th></tr>${YEAR.map((t,i)=>`<tr><td>${i+1}</td><td><b>${HOUSE[i]}</b><small class="sub"><br>${t[3]}</small></td><td>${t[2]}</td></tr>`).join('')}</table><p class="sub">記法：第 12 宮是最後一宮，收工回後台。「亮不亮相」是本 App 幫助記憶的比喻。</p></details>
   <p class="sub">流年宮屬占星傳統，沒有科學根據，僅供參考與自我反思，不是事件預言。想看別的年份，改上方日期即可。</p></section>`;
 }
