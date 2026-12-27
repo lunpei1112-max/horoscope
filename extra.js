@@ -166,10 +166,12 @@ function signBody(i){
   <dl class="terms">${part('神話由來',d.myth)}${part('身體部位（傳統）',d.body+'。僅為文化知識，不是醫學判斷。')}${part('交界提醒',`出生日接近 ${from} 或 ${to}，請到「個人星盤」用出生時間比對。`)}</dl>`;
 }
 const deepCard=()=>`<details class="card learn" id="deep"><summary>12 星座深入介紹</summary><p class="sub">點星座名稱展開。內容屬占星傳統，同星座的人差異很大。</p>${SIGNS.map((x,i)=>`<details class="sg"><summary>${x[1]}\uFE0E ${x[0]}</summary>${signBody(i)}</details>`).join('')}</details>`;
+const learnCard=([t,intro,list])=>`<details class="card learn"><summary>${t}</summary><p class="sub">${intro}</p><dl class="terms">${list.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></details>`;
 function learnView(){
-  return `<section class="card hero"><h2>星座小學堂</h2><p>看懂三件事：<b>行星</b>是哪種力量、<b>星座</b>是什麼風格、<b>宮位</b>是生活哪一塊。</p><p class="sub">例：金星（感情）在天蠍座（專注深入），落在第 1 宮（自我）。點下面的標題展開。</p></section>`
-  +`<details class="card learn" open><summary>怎麼使用這個 App</summary>${HELP}</details>`+houseCard()+deepCard()
-  +LEARN.map(([t,intro,list])=>`<details class="card learn"><summary>${t}</summary><p class="sub">${intro}</p><dl class="terms">${list.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></details>`).join('');
+  return `<section class="card hero"><h2>星座小學堂</h2><p>口訣：<b>演員、風格、場景</b>，三樣一起看。</p><ul><li><b>行星＝演員</b>：誰在做事</li><li><b>星座＝風格</b>：怎麼做</li><li><b>宮位＝場景</b>：影響生活哪一塊</li></ul><p>例：天蠍座看「火星在牡羊」：火星（行動力）用牡羊的衝勁，站在第 6 宮（工作與健康）。白話：<b>做事有衝勁，但忌急躁、注意身體。</b></p><p class="sub">同一個天象，各星座的場景不同。點下面的標題展開。</p></section>`
+  +`<details class="card learn" open><summary>怎麼使用這個 App</summary>${HELP}</details>`
+  +['行星','12 宮位'].map(k=>learnCard(LEARN.find(x=>x[0].startsWith(k)))).join('')+houseCard()+deepCard()
+  +LEARN.filter(x=>!/^(行星|12 宮位)/.test(x[0])).map(learnCard).join('');
 }
 /* ---- 日記 ---- */
 const readDiary=()=>{try{return JSON.parse(store.get('diary'))||{}}catch(e){return{}}};
