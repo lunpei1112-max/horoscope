@@ -220,7 +220,7 @@ render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* 更新提示：版本只記在使用者自己的裝置，不上傳任何資料 */
 (function(){
-var CUR="v1.14",NOTES=["天象頁從今天開始顯示，已過的可再展開","月／年運勢加跳轉鈕，「看不懂的詞」一鍵找到","選完星座後自動收合，按「換星座」可再展開"],KEY="horo-seen";
+var CUR="v1.15",NOTES=["個人星盤新增「流年宮」：今年的主場與年主星行程","「自己推推看」練習，加三張對照表","生日請填西元國曆（非農曆），年齡用實歲自動算"],KEY="horo-seen";
 function box(title,lines,label,fn){
   var old=document.getElementById('upd-box');if(old)old.remove();
   var d=document.createElement('div');d.id='upd-box';d.setAttribute('role','status');

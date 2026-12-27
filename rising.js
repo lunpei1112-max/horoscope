@@ -20,10 +20,12 @@ const MOONSIGN=[['需要行動和即時回應','動一動、直接把話說開']
 /* 出生資料預設只留在記憶體；勾選「記住」才寫入裝置。沒有勾選紀錄的舊資料一律刪除。 */
 let birth;try{birth=JSON.parse(store.get('birth'))}catch(e){}
 if(!birth?.keep){birth=null;store.del('birth')}
+const utcOf=b=>b.city==='其他'?Date.parse(b.date+'T'+b.time+':00Z')-b.tz*3600e3:taipeiUTC(b.date,b.time);
+const calcSky=b=>Astro.sky(new Date(utcOf(b)));
 function calc(b){
   const custom=b.city==='其他';
   const [lat,lon]=custom?[+b.lat,+b.lon]:CITIES[b.city];
-  const utc=custom?Date.parse(b.date+'T'+b.time+':00Z')-b.tz*3600e3:taipeiUTC(b.date,b.time);
+  const utc=utcOf(b);
   const asc=ascendant(utc,lat,lon), sky=Astro.sky(new Date(utc));
   return {asc,rise:Math.floor(asc/30),desc:(Math.floor(asc/30)+6)%12,sun:sky.Sun.sign,moon:sky.Moon.sign};
 }
@@ -33,7 +35,7 @@ const range=(a,b)=>Array.from({length:Math.abs(b-a)+1},(_,i)=>a<b?a+i:a-i);
 const ymdDays=(y,m)=>new Date(Date.UTC(y||2000,m||1,0)).getUTCDate();
 function ymdFields(date){
   const [y,m,d]=date?date.split('-').map(Number):[];
-  return `<fieldset class="ymd"><legend>出生日期（國曆）</legend>
+  return `<fieldset class="ymd"><legend>出生日期（西元・國曆生日，非農曆）</legend>
   <select name="y" aria-label="出生年" required>${opts(range(new Date().getFullYear(),1900),'年',y)}</select>
   <select name="m" aria-label="出生月" required>${opts(range(1,12),'月',m)}</select>
   <select name="d" aria-label="出生日" required>${opts(range(1,ymdDays(y,m)),'日',d)}</select></fieldset>`;
@@ -58,6 +60,63 @@ function riseView(){
   <p class="sub" id="keepnote" role="status">${b.keep?'已記住在這支裝置。':''}</p>
   <button type="submit">計算</button> <button type="button" id="clear">清除資料</button>
   <p class="sub">資料不會上傳。不勾「記住」就不儲存，關閉或重新整理 App 後消失。無痕視窗關閉後一定清除；iPhone 主畫面圖示和 Safari 的資料分開存放。不知道出生時間就無法算出上升星座（約每 2 小時換一座）。</p></form>${out}`;
+}
+/* ---- v1.15 流年宮：實歲一年走一宮（整宮制，從上升星座起算）。文字為本 App 原創 ---- */
+const LORD=['Mars','Venus','Mercury','Moon','Sun','Mercury','Venus','Mars','Jupiter','Saturn','Saturn','Jupiter']; // 傳統守護星
+const PACT={Sun:'目標與存在感',Moon:'情緒與需要',Mercury:'想法與溝通',Venus:'人緣與喜好',Mars:'行動與衝勁',Jupiter:'機會與擴張',Saturn:'責任與考驗'};
+const STYLE=['直接、說做就做','穩紮穩打、重實際','靈活多問、邊聊邊學','體貼、顧感受','熱情、自信大方','細心、講步驟','講公平、重合作','深入專注、不輕易說破','樂觀開闊、看得遠','自律、有計畫','獨立、照自己的想法','柔軟、順著直覺'];
+/* [今年主題, 提醒, 亮不亮相, 生活例子] */
+const YEAR=[
+['重新認識自己，適合換個做法、重新出發。','別什麼都只靠自己硬扛。','台前','換髮型、開始晨走，別人看得出你不一樣。'],
+['收入、花費和「什麼值得」是今年的功課。','大筆支出多想一天。','日常','月底對帳，決定錢要花在哪。'],
+['溝通、學習、短程往來變多。','訊息和文件送出前再看一次。','日常','上短期課、和手足鄰居多走動。'],
+['重心回到家、住處和內心的安穩。','家人的事先聽完再表態。','後台','整修房子、陪家人吃飯。'],
+['興趣、戀愛、創作和玩樂受到鼓勵。','玩樂和投機要有上限。','日常','重拾嗜好、安排約會。'],
+['日常工作、作息和身體照顧需要整頓。','別硬撐，累了就排休息。','日常','固定運動、整理工作流程。'],
+['兩個人的事變重要：感情、合夥、簽約。','別為了配合對方，忘了自己要什麼。','台前','把條件坐下來談清楚。'],
+['共同的錢、深層信任和重要轉變浮上檯面。','條款看清楚，不替人作保。','後台','整理保險、貸款與分帳。'],
+['進修、遠行、考照，眼界打開。','別只顧遠方，忘了眼前的事。','日常','報名考試、規劃一趟長途旅行。'],
+['事業與名聲受注目，成果被看見。','位置越高，用詞越要謹慎。','台前','上台報告、爭取升遷。'],
+['朋友、社群和長期願望是焦點。','團體意見多，先想清楚自己的立場。','日常','參加聚會、找同好組隊。'],
+['沉澱、休息、收尾，為下一輪做準備。','別默默扛太多，需要時開口。','後台','下班回家關上門，整理一天。']];
+const STAGE={台前:'這裡是台前，可以大方去做。',日常:'融在日常裡做，一次一小步。',後台:'這裡是後台，風格再張揚也收著演。'};
+function profection(b,rise,ds){
+  const [by,bm,bd]=b.date.split('-').map(Number), bday=a=>iso(new Date(Date.UTC(by+a,bm-1,bd)));
+  let age=+ds.slice(0,4)-by; if(ds<bday(age))age--;
+  if(age<0)return null;
+  const house=age%12, z=(rise+house)%12, next=new Date(bday(age+1)+'T00:00:00Z'); next.setUTCDate(next.getUTCDate()-1);
+  return {age,house,z,lord:LORD[z],from:bday(age),to:iso(next)};
+}
+function lordPath(p){
+  const out=[]; let d=new Date(p.from+'T00:00:00Z');
+  for(;iso(d)<=p.to;d.setUTCDate(d.getUTCDate()+1)){
+    const ds=iso(d), s=skyOf(ds)[p.lord], last=out[out.length-1];
+    if(last&&last.sign===s.sign&&last.retro===s.retro)last.to=ds; else out.push({from:ds,to:ds,sign:s.sign,retro:s.retro});
+  }
+  return out;
+}
+const ymd=s=>s.replace(/-/g,'/');
+const actorTable=(p,s,h)=>`<table class="htable"><tr><th>角色</th><th>問什麼</th><th>答案</th></tr><tr><td>演員（行星）</td><td>誰在動？</td><td>${PNAME[p]}：${PACT[p]}</td></tr><tr><td>風格（星座）</td><td>怎麼演？</td><td>${sn(s)}：${STYLE[s]}</td></tr><tr><td>場景（宮位）</td><td>在哪演？</td><td>第 ${h+1} 宮：${HOUSE[h]}（${YEAR[h][2]}）</td></tr></table>`;
+const combine=(p,s,h,retro)=>`把「${PACT[p]}」用「${STYLE[s]}」的方式，放在「${HOUSE[h]}」上。${STAGE[YEAR[h][2]]}${retro?'目前逆行：先回頭整理，不急著推進。':''}`;
+function profectionCard(b,rise){
+  const p=profection(b,rise,date); if(!p)return '';
+  const y=YEAR[p.house], natal=calcSky(b)[p.lord], houseAt=s=>(s-rise+12)%12;
+  const path=p.lord==='Moon'?'<p class="sub">今年的年主星是月亮，約 2.5 天換一個星座，請看「每日」。</p>'
+    :`<details class="why"><summary>年主星 ${PNAME[p.lord]} 今年走到哪</summary><table class="htable"><tr><th>期間</th><th>位置</th><th>主場</th></tr>${lordPath(p).map(x=>`<tr${date>=x.from&&date<=x.to?' class="moon"':''}><td>${ymd(x.from)}～<br>${ymd(x.to)}</td><td>${sn(x.sign)}${x.retro?'（逆行）':''}</td><td>第${houseAt(x.sign)+1}宮 ${HOUSE[houseAt(x.sign)]}</td></tr>`).join('')}</table></details>`;
+  const now=skyOf(date), lp=now[p.lord], lh=houseAt(lp.sign);
+  const q=p.lord==='Mars'?'Jupiter':'Mars', qs=now[q], qh=houseAt(qs.sign);
+  return `<section class="card" id="profection"><p class="sub">流年宮・${p.age} 歲（實歲）・${ymd(p.from)}～${ymd(p.to)}</p>
+  <h2>第 ${p.house+1} 宮：${HOUSE[p.house]}</h2><p>${y[0]}</p><p class="sub">提醒：${y[1]}</p>
+  <details class="why"><summary>怎麼算的</summary><p class="sub">${p.age} ÷ 12 餘 ${p.age%12}，從第 1 宮往後數 ${p.age%12} 格，到第 ${p.house+1} 宮。上升${sn(rise)}，這一宮是${sn(p.z)}，它的傳統守護星 ${PNAME[p.lord]} 就是今年的「年主星」。以實歲計算，每年國曆生日換宮，不用虛歲。</p></details>
+  <p><b>年主星的底子</b><br>出生時 ${PNAME[p.lord]} 在${sn(natal.sign)}（第 ${houseAt(natal.sign)+1} 宮）：今年的事常和「${HOUSE[houseAt(natal.sign)]}」牽在一起。</p>
+  ${path}
+  <h3>拆開來看（${md(date)} 的年主星）</h3>${actorTable(p.lord,lp.sign,lh)}<p><b>合起來：</b>${combine(p.lord,lp.sign,lh,lp.retro)}</p>
+  <h3>換你推推看</h3><p>${PNAME[q]}在${sn(qs.sign)}、第 ${qh+1} 宮，會是什麼情況？</p>
+  <details class="why"><summary>點開看參考答案</summary>${actorTable(q,qs.sign,qh)}<p>${combine(q,qs.sign,qh,qs.retro)}</p><p class="sub">口訣：演員決定做什麼，風格決定怎麼做，場景決定在哪做。</p></details>
+  <details class="why"><summary>行星對照表（演員）</summary><table class="htable"><tr><th>行星</th><th>帶來什麼</th></tr>${Astro.BODIES.map(k=>`<tr><td>${PNAME[k]}</td><td>${PACT[k]}</td></tr>`).join('')}</table></details>
+  <details class="why"><summary>星座對照表（風格）</summary><table class="htable"><tr><th>星座</th><th>怎麼做</th></tr>${STYLE.map((t,i)=>`<tr><td>${sn(i)}</td><td>${t}</td></tr>`).join('')}</table></details>
+  <details class="why"><summary>宮位對照表（場景）</summary><table class="htable"><tr><th>宮</th><th>主題與生活例子</th><th>亮不亮相</th></tr>${YEAR.map((t,i)=>`<tr><td>${i+1}</td><td><b>${HOUSE[i]}</b><small class="sub"><br>${t[3]}</small></td><td>${t[2]}</td></tr>`).join('')}</table><p class="sub">記法：第 12 宮是最後一宮，收工回後台。「亮不亮相」是本 App 幫助記憶的比喻。</p></details>
+  <p class="sub">流年宮屬占星傳統，沒有科學根據，僅供參考與自我反思，不是事件預言。想看別的年份，改上方日期即可。</p></section>`;
 }
 function bindRise(){
   const f=$('#birth');

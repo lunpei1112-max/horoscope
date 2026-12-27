@@ -130,18 +130,19 @@ function wheel(chart){
   return `<svg class="wheel" viewBox="0 0 340 340" role="img" aria-label="個人星盤圓形圖">${g}</svg>`;
 }
 function natalView(){
-  if(!birth)return `<p class="warn">輸入出生資料後，可看星盤圖與個人行運。</p>`+riseView();
+  if(!birth)return `<p class="warn">輸入出生資料後，可看流年宮、星盤圖與個人行運。</p>`+riseView();
   const chart=natalChart(), sky=skyOf(date), tr=transits(chart,sky);
   const sc=Math.max(30,Math.min(98,Math.round(63+tr.reduce((t,x)=>t+x.v*x.w*(x.t==='Moon'?3:6),0))));
   const tone=v=>v>0?'順勢，可主動運用。':v<0?'有張力，放慢並多確認。':'能量集中，留意它帶出的主題。';
   return `<section class="card hero"><h3>${md(date)} 個人行運<span class="stars">${stars(sc)}</span><em>${sc}</em></h3>
   ${tr.length?`<ul>${tr.map(x=>`<li><b class="${x.v>0?'good':x.v<0?'bad':''}">行運${PNAME[x.t]} ${x.name} 本命${npName(x.n)}</b><span>${TTHEME[x.t]}碰上你的${NTHEME[x.n]}：${tone(x.v)}<small class="sub">（差 ${x.o.toFixed(1)}°）</small></span></li>`).join('')}</ul>`:'<p>今天沒有明顯的行運相位，照平常步調即可。</p>'}
   <p class="sub">取當天台灣中午，比對出生時 7 顆行星與上升點；行運分數不含天王、海王、冥王星。分數＝63＋各相位（越精準影響越大），為本 App 自訂。</p></section>
+  ${profectionCard(birth,chart.r.rise)}
   <section class="card"><h3>你的星盤</h3>${wheel(chart)}<p class="sub">外圈星座、內圈數字是宮位；綠線為和諧相位，紅線為緊張相位。</p>
   <table><tr><th>行星</th><th>星座度數</th><th>宮</th></tr>${Astro.BODIES.map(p=>`<tr><td>${GLYPH[p]}\uFE0E ${PNAME[p]}</td><td>${sn(chart.sky[p].sign)} ${Math.floor(chart.sky[p].deg)}°</td><td>${houseOf(chart.sky[p].sign,chart.r.rise)}</td></tr>`).join('')}</table></section>`+natalOuter(chart)+riseView();
 }
 /* ---- 星座小學堂 ---- */
-const HELP=`<ol class="help"><li>點上方的圖示選你的星座。</li><li>「每日」看今日三重點；也有每週、月／年。</li><li>看不懂的詞，到「小學堂」查。</li><li>「個人星盤」需要出生資料，可以不填；預設不會儲存。</li><li>加到手機主畫面：iPhone 用 Safari 按「分享」→「加入主畫面」；Android 用 Chrome 按「⋮」→「加到主畫面」或「安裝應用程式」。</li></ol>`;
+const HELP=`<ol class="help"><li>點上方的圖示選你的星座。</li><li>「每日」看今日三重點；也有每週、月／年。</li><li>看不懂的詞，到「小學堂」查。</li><li>「個人星盤」需要出生資料，可以不填；預設不會儲存。填西元國曆生日，可看今年的「流年宮」。</li><li>加到手機主畫面：iPhone 用 Safari 按「分享」→「加入主畫面」；Android 用 Chrome 按「⋮」→「加到主畫面」或「安裝應用程式」。</li></ol>`;
 /* 第一次開啟才顯示，按「知道了」後不再出現 */
 let helpDone=!!store.get('seenHelp');
 const firstHelp=()=>helpDone?'':`<section class="card" id="firsthelp"><h3>第一次使用？</h3>${HELP}<button id="helpok">知道了</button></section>`;
@@ -172,6 +173,7 @@ const learnCard=([t,intro,list])=>`<details class="card learn"><summary>${t}</su
 function learnView(){
   return `<section class="card hero"><h2>星座小學堂</h2><p>口訣：<b>演員、風格、場景</b>，三樣一起看。</p><ul><li><b>行星＝演員</b>：誰在做事</li><li><b>星座＝風格</b>：怎麼做</li><li><b>宮位＝場景</b>：影響生活哪一塊</li></ul><p>例：天蠍座看「火星在牡羊」：火星（行動力）用牡羊的衝勁，站在第 6 宮（工作與健康）。白話：<b>做事有衝勁，但忌急躁、注意身體。</b></p><p class="sub">同一個天象，各星座的場景不同。點下面的標題展開。</p></section>`
   +`<details class="card learn"><summary>怎麼使用這個 App</summary>${HELP}</details>`
+  +`<details class="card learn"><summary>流年宮：今年的主場</summary><p>像 12 個房間輪流當今年的主場。出生 0 歲在第 1 宮，每過一次國曆生日換下一間，12 年輪一圈。</p><ul><li>用<b>實歲</b>，不用虛歲。</li><li>生日填<b>西元國曆</b>，不是農曆。</li><li>主場那個星座的守護星，是今年的「年主星」。</li></ul><p class="sub">到「個人星盤」輸入出生資料，就能看到自己的流年宮和「自己推推看」練習。屬占星傳統，沒有科學根據。</p></details>`
   +['行星','12 宮位'].map(k=>learnCard(LEARN.find(x=>x[0].startsWith(k)))).join('')+houseCard()
   +LEARN.filter(x=>x[0].startsWith('12 星座')).map(learnCard).join('')+deepCard()
   +LEARN.filter(x=>!/^(行星|12 宮位|12 星座)/.test(x[0])).map(learnCard).join('');
