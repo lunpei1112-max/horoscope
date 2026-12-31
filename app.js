@@ -220,7 +220,7 @@ render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* 更新提示：版本只記在使用者自己的裝置，不上傳任何資料 */
 (function(){
-var CUR="v1.19",NOTES=["新增歡迎頁：作者的話與三步上手","標題列的「ⓘ 關於」可隨時再看"],KEY="horo-seen";
+var CUR="v1.20",NOTES=["新增「👋 這個 App 我有在用」打招呼按鈕","「匿名意見回饋」改成明顯的按鈕（在「ⓘ 關於」最下方的完整說明裡）"],KEY="horo-seen";
 function box(title,lines,label,fn){
   var old=document.getElementById('upd-box');if(old)old.remove();
   var d=document.createElement('div');d.id='upd-box';d.setAttribute('role','status');
@@ -260,3 +260,5 @@ $('#feedback').href+='?usp=pp_url&entry.1541192796='+encodeURIComponent($('.ver'
   var s=null;try{s=localStorage.getItem(K)}catch(e){}
   if(!s)d.showModal();
 })();
+/* v1.20 打招呼：開啟同一份匿名表單，招呼語先填好，由使用者自己按「提交」 */
+document.querySelectorAll('a.hi').forEach(function(a){a.href=$('#feedback').href+'&entry.2144271574='+encodeURIComponent('👋 這個 App 我有在用')});

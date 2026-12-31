@@ -134,3 +134,9 @@ dialog#intro::backdrop{background:#0009}
 #intro .more{text-align:center;margin-top:8px}
 
 :root[data-theme=aurora] #intro a{color:#7fd8ff}
+a.fbtn,:root:not([data-theme=dark]):not([data-theme=light]) a.fbtn,#intro a.fbtn{display:block;text-align:center;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--btn);color:var(--fg);text-decoration:none;font-weight:600}
+.hinote{display:block;text-align:center;font-size:.85rem;margin-top:4px}
+#intro .hi{margin-top:4px}
+
+a.fbtn,:root:not([data-theme=dark]):not([data-theme=light]) a.fbtn,:root[data-theme=aurora] #intro a.fbtn,#intro a.fbtn{background:#0f766e;color:#fff;border:0;font-size:1.05rem;box-shadow:0 3px 10px #0004}
+a.fbtn.hi,:root:not([data-theme=dark]):not([data-theme=light]) a.fbtn.hi,:root[data-theme=aurora] #intro a.fbtn.hi,#intro a.fbtn.hi{background:#c2410c}
