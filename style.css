@@ -140,3 +140,4 @@ a.fbtn,:root:not([data-theme=dark]):not([data-theme=light]) a.fbtn,#intro a.fbtn
 
 a.fbtn,:root:not([data-theme=dark]):not([data-theme=light]) a.fbtn,:root[data-theme=aurora] #intro a.fbtn,#intro a.fbtn{background:#0f766e;color:#fff;border:0;font-size:1.05rem;box-shadow:0 3px 10px #0004}
 a.fbtn.hi,:root:not([data-theme=dark]):not([data-theme=light]) a.fbtn.hi,:root[data-theme=aurora] #intro a.fbtn.hi,#intro a.fbtn.hi{background:#c2410c}
+header a.headhi,:root:not([data-theme=dark]):not([data-theme=light]) header a.headhi{color:#fff!important;display:block;margin-top:8px;text-align:center;padding:8px;border-radius:10px;background:#c2410c;color:#fff;font-weight:700;text-decoration:none;box-shadow:0 2px 8px #0004}

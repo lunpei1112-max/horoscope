@@ -220,7 +220,7 @@ render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* 更新提示：版本只記在使用者自己的裝置，不上傳任何資料 */
 (function(){
-var CUR="v1.20",NOTES=["新增「👋 這個 App 我有在用」打招呼按鈕","「匿名意見回饋」改成明顯的按鈕（在「ⓘ 關於」最下方的完整說明裡）"],KEY="horo-seen";
+var CUR="v1.22",NOTES=["「👋 這個 App 我有在用」搬到首頁上方，按了再送出表單就好","分享網址時，聊天室會顯示預覽卡，朋友比較敢點開"],KEY="horo-seen";
 function box(title,lines,label,fn){
   var old=document.getElementById('upd-box');if(old)old.remove();
   var d=document.createElement('div');d.id='upd-box';d.setAttribute('role','status');
